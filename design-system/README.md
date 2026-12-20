@@ -45,7 +45,7 @@ Open `index.html` for the live reference (every token, icon and component, with 
 | Figma component | Tag |
 | --- | --- |
 | Shop by Sport + Sport Row | `<hubs-sport-list [active]><a href count image>Label</a>…</hubs-sport-list>` — hover swaps the sticky preview; preview height is capped to the window so the whole image is always visible |
-| Sport Banner (was Video placeholder) | `<hubs-sport-banner eyebrow title image href [button]>` — media zooms to 106% on hover; switches to the 4:5 mobile layout when narrower than 480px (container query) |
+| Sport Banner (was Video placeholder) | `<hubs-sport-banner title image href [button] [eyebrow]>` — media zooms to 106% on hover; eyebrow is optional and not used on the landing (Figma has none); landing banners use `button="ნახვა"`; switches to the 4:5 mobile layout at 440px wide or less (container query), so tablet banners (472) keep the desktop layout |
 | Site Map / Mobile | `<hubs-accordion name="sitemap" headline>` + `<nav class="hb-sitemap"><a>…</a></nav>` |
 
 Images in `img/sections/` are Figma AI renders (placeholders until real photography).

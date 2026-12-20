@@ -472,7 +472,7 @@ hubs-sport-banner { display: block; container-type: inline-size; }
 .hb-banner .ey { color: var(--text-white); }
 .hb-banner:focus-visible { outline: 2px solid var(--neutral-900); outline-offset: 2px; }
 .hb-banner .hb-btn { pointer-events: none; }
-@container (max-width: 480px) {
+@container (max-width: 440px) { /* phones only: tablet banners (472 wide in Figma) keep the desktop layout */
   .hb-banner { aspect-ratio: 4 / 5; padding: var(--space-20); }
   .hb-banner .content { align-items: stretch; gap: var(--space-8); }
   .hb-banner .ey { color: var(--neutral-300); }

@@ -462,7 +462,7 @@
       const g = (a) => esc(this.getAttribute(a) || '');
       this.innerHTML = `<a class="hb-banner" href="${g('href') || '#'}">
         <img class="media" src="${g('image')}" alt="" loading="lazy">
-        <span class="content"><span class="txt"><span class="ey t-caption-semibold">${g('eyebrow')}</span><span class="t-h2">${g('title')}</span></span>
+        <span class="content"><span class="txt">${g('eyebrow') ? `<span class="ey t-caption-semibold">${g('eyebrow')}</span>` : ''}<span class="t-h2">${g('title')}</span></span>
         <span class="hb-btn secondary sm">${esc(this.getAttribute('button') || 'ყიდვა')}</span></span></a>`;
     }
   });

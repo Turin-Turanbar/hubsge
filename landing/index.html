@@ -107,9 +107,14 @@
 /* Carousel Progress: shared component in kit/site.css + Hubs.carouselProgress() (kit/site.js) */
 
 
+@media (min-width: 768px) and (max-width: 1199px) {
+  .hero { padding: var(--space-24); } /* Figma tablet 1024: hero 24 sides, banner 976×614 */
+  .banner { aspect-ratio: 976 / 614; }
+  .hb-card.landing .media { aspect-ratio: auto; height: 440px; } /* Figma tablet: rail 300×520 and teams 472×520 cards keep the 440 image */
+}
+@media (orientation: portrait) and (min-width: 768px) and (max-width: 1199px) { .banner { aspect-ratio: 3 / 4; } } /* portrait tablets keep the 3:4 hero */
 @media (max-width: 1199px) {
   :root { --gut: var(--space-32); }
-  .hero { padding: var(--space-16); }
   .split { flex-direction: column; } .bimg, .grid, .tcol { width: 100%; }
   .bimg { position: relative; top: auto; height: auto; aspect-ratio: 900 / 706; }
   .track > hubs-product-card { width: 300px; }
@@ -176,7 +181,7 @@
     <a href="#" count="1,240" image="kit/img/sections/sport-football.webp">ფეხბურთი</a>
     <a href="#" count="386" image="kit/img/sections/sport-padel.webp">პადელი</a>
     <a href="#" count="912" image="kit/img/sections/sport-running.webp">სირბილი</a>
-    <a href="#" count="1,034" image="kit/img/sections/sport-lifestyle.webp">ყოველდღიური</a>
+    <a href="#" count="1,034" image="kit/img/sections/sport-lifestyle.webp">ცხოვრების სტილი</a>
   </hubs-sport-list>
 </section>
 
@@ -195,8 +200,8 @@
 <!-- 06 Sport Editorial Banners (Figma: Sport Banner) -->
 <section class="sec eds" data-reveal>
   <div class="bans">
-    <hubs-sport-banner eyebrow="ფეხბურთი" title="ბუცები ახალი სეზონისთვის" image="kit/img/sections/banner-football.webp" href="#"></hubs-sport-banner>
-    <hubs-sport-banner eyebrow="სირბილი" title="სარბენი ფეხსაცმელი ყოველდღიური კილომეტრებისთვის" image="kit/img/sections/banner-running.webp" href="#"></hubs-sport-banner>
+    <hubs-sport-banner button="ნახვა" title="ბუცები ახალი სეზონისთვის" image="kit/img/sections/banner-football.webp" href="#"></hubs-sport-banner>
+    <hubs-sport-banner button="ნახვა" title="სარბენი ფეხსაცმელი ყოველდღიური კილომეტრებისთვის" image="kit/img/sections/banner-running.webp" href="#"></hubs-sport-banner>
   </div>
 </section>
 
@@ -219,8 +224,8 @@
 <!-- 10 Deals -->
 <section class="sec" style="padding-bottom:0" data-reveal>
   <div class="bans">
-    <hubs-sport-banner eyebrow="ფასდაკლება" title="სეზონის ფასდაკლება — 30%-მდე" image="kit/img/sections/banner-sale.webp" href="#"></hubs-sport-banner>
-    <hubs-sport-banner eyebrow="აუთლეტი" title="წინა სეზონის მოდელები 50%-მდე" image="kit/img/sections/banner-outlet.webp" href="#" button="ნახვა"></hubs-sport-banner>
+    <hubs-sport-banner button="ნახვა" title="სეზონის ფასდაკლება — 30%-მდე" image="kit/img/sections/banner-sale.webp" href="#"></hubs-sport-banner>
+    <hubs-sport-banner button="ნახვა" title="წინა სეზონის მოდელები 50%-მდე" image="kit/img/sections/banner-outlet.webp" href="#"></hubs-sport-banner>
   </div>
 </section>
 <section class="rail" data-rail="sale" data-reveal>
