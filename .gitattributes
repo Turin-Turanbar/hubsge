@@ -1,0 +1,7 @@
+# Text files use LF everywhere; binary assets are never diffed or line-converted
+* text=auto eol=lf
+*.glb binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.ico binary

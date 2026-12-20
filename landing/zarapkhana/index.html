@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- relative asset paths need the trailing slash: /zarapkhana → /zarapkhana/ (vercel.json does this server-side; this covers other hosts) -->
+<script>if (!location.pathname.endsWith('/') && !/\.html?$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+<title>ზარაფხანა × Hubs.ge — 1939 წლიდან ნაჭედი</title>
+<meta name="description" content="ზარაფხანა × Hubs.ge: სამი ნაკეთობა ეროვნული სიმბოლოებით — მე ვარ საქართველო, ძალა ერთობაშია, ბორჯღალი.">
+<!-- Figma: "Zarapkhana × Hubs.ge — Design v1" (Desktop 11139:6370 · Tablet 11167:6733 · Mobile 11139:6650), Workspace page -->
+<link rel="stylesheet" href="../kit/tokens.css">
+<link rel="stylesheet" href="../kit/hubs.css">
+<link rel="stylesheet" href="../kit/site.css">
+<script src="../kit/icons.js"></script>
+<script src="../kit/hubs.js" defer></script>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<!-- Smooth scroll (Lenis): eases mouse-wheel / trackpad scrolling on desktop; touch keeps native scrolling; off with reduced motion -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.css">
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" defer></script>
+<style>
+/* Page layout only. Colours, type, spacing, radius and motion come from the kit tokens; text styles are the Figma Zarapkhana/* styles (.t-zk-*).
+   Breakpoints as the rest of the site: desktop ≥ 1200 · tablet 768–1199 · mobile < 768. */
+:root { --gut: var(--space-48); --sec-y: var(--space-80); --chrome: 137px; /* marquee + utility bar + main row */ }
+@media (max-width: 1199px) { :root { --gut: var(--space-32); --sec-y: var(--space-64); --chrome: 104px; } }
+@media (max-width: 767px)  { :root { --gut: var(--space-16); --sec-y: var(--space-48); --chrome: 108px; } }
+
+.eyebrow { color: var(--brand-red); }
+.muted { color: var(--text-tertiary); }
+.shead { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); }
+model-viewer { --poster-color: transparent; --progress-bar-color: transparent; background: transparent; outline: none; }
+model-viewer::part(default-progress-bar) { display: none; }
+
+/* 01 Hero — Figma 01 Hero E2 */
+.zh { position: relative; min-height: calc(100svh - var(--chrome)); display: flex; flex-direction: column; padding: var(--space-24) var(--gut); background: var(--neutral-50); }
+.zh .corners { display: flex; justify-content: space-between; }
+.zh .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-40); padding-bottom: var(--space-20); }
+.zh .charm { width: clamp(240px, calc(100svh - var(--chrome) - 360px), 640px); aspect-ratio: 1; }
+.zh .charm { position: relative; }
+.zh .charm model-viewer { width: 100%; height: 100%; }
+/* 3D load-in (variant C "Turn & settle", picked on _3d-loadin.html): nothing shows until the live model is ready, then it glides in (no still image — designer decision) */
+model-viewer[data-orbit] { opacity: 0; }
+/* Loading (Figma "Loading — slow connection"): soft shimmer in the stage until the light 3D model (~100–170 KB) is ready; the full
+   model then replaces it in place. No product PNG (designer decision). Reduced motion: flat Neutral/100, no sweep. */
+.sk::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-xl); pointer-events: none; z-index: 0;
+  background: linear-gradient(100deg, var(--neutral-50) 30%, var(--neutral-100) 50%, var(--neutral-50) 70%); background-size: 250% 100%;
+  animation: sk-sweep 1.6s linear infinite; transition: opacity var(--duration-slower) var(--ease-standard); }
+.zh .charm.sk::before { inset: 12%; } /* hero: a soft rounded block where the charm will appear */
+.sk.ok::before { opacity: 0; animation: none; }
+@keyframes sk-sweep { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk::before { animation: none; background: var(--neutral-100); } }
+.sk model-viewer { position: relative; z-index: 1; }
+/* Rotate hint (Figma "Rotate hint"): Badge bold dark. Desktop: follows the cursor over a 3D stage, hidden while dragging.
+   Touch: chip in the stage corner, fades out after the first drag (once per session). */
+.rot { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; opacity: 0; transition: opacity var(--duration-base) var(--ease-standard); }
+.rot.on { opacity: 1; }
+.rot-chip { position: absolute; left: var(--space-16); bottom: var(--space-16); z-index: 2; pointer-events: none; opacity: 0; transition: opacity var(--duration-slower) var(--ease-standard); }
+.rot-chip.on { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .rot-chip { display: none; } }
+
+.zh .txt { display: flex; flex-direction: column; align-items: center; gap: var(--space-20); max-width: 1100px; text-align: center; }
+.zh .lockup { width: 281px; height: auto; }
+.zh h1 { color: var(--text-primary); }
+@media (max-width: 1199px) { .zh .charm { width: clamp(240px, calc(100svh - var(--chrome) - 360px), 480px); } }
+@media (max-width: 767px) {
+  .zh .center { gap: var(--space-32); }
+  .zh .charm { width: clamp(220px, calc(100svh - var(--chrome) - 330px), 320px); }
+  .zh .txt { gap: var(--space-16); }
+  .zh .lockup { width: 181px; }
+}
+@keyframes content-in { from { opacity: 0; transform: translateY(var(--motion-section-distance)); } }
+/* Reveal — fade + rise + blur (tokens --motion-reveal-*). JS marks elements .rv (blocks) or .rv-w (headings, word by word)
+   and adds .in when they enter the screen, in batches with a stagger. With reduced motion the tokens are 0 and JS skips it. */
+.rv, .rv-w .w2 { opacity: 0; transform: translateY(var(--motion-reveal-distance)); filter: blur(var(--motion-reveal-blur));
+  transition: opacity var(--motion-reveal-duration) var(--ease-enter), transform var(--motion-reveal-duration) var(--ease-enter), filter var(--motion-reveal-duration) var(--ease-enter);
+  transition-delay: var(--rd, 0ms); }
+.rv-w .w2 { display: inline-block; }
+.rv.in, .rv-w.in .w2 { opacity: 1; transform: none; filter: blur(0); }
+.rv.done, .rv-w.done .w2 { filter: none; transition: none; } /* settled: drop the filter layer (keeps 3D and scrolling light) */
+@keyframes blur-in { from { opacity: 0; transform: translateY(var(--motion-reveal-distance)); filter: blur(var(--motion-reveal-blur)); } }
+
+/* 02 Meaning — statement (Figma "02 Meaning"): plain text, words blur-fade up like every heading (35 ms apart). No pin, no hover,
+   no keyword photos (user: they read as links). */
+.zm { position: relative; }
+.zm .pin { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: var(--sec-y) var(--gut); }
+.zm .zmi { max-width: 1240px; }
+.zm .st { text-align: center; }
+@media (max-width: 1199px) { .zm .zmi { max-width: 880px; } }
+
+/* 03 Collection — pinned horizontal scroll (desktop + tablet), stacked cards on mobile */
+.zc { position: relative; height: 320vh; } /* ~1.1 screens per step, with a hold on each panel */
+.zc .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; gap: var(--space-48); padding: var(--sec-y) var(--gut); }
+.zc .view { flex: 1; min-height: 0; display: flex; align-items: stretch; }
+.zc .track { display: flex; gap: var(--zc-gap, 440px); height: 100%; will-change: transform; } /* Figma: 440 gap between panels (intentional) */
+.zc .zprog { height: 2px; background: var(--neutral-200); }
+.zc .zprog i { display: block; height: 100%; width: calc(100% / 3); background: var(--brand-red); } /* follows the scroll, no transition */
+.pnl { flex: none; width: var(--pw); height: 100%; display: flex; align-items: center; gap: var(--space-80); }
+.pnl .info { flex: 0 0 440px; /* Figma desktop 440 · tablet 360 */ display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); }
+.pnl .stage { flex: 1; min-width: 0; height: 100%; border-radius: var(--radius-xl); background: var(--neutral-50); position: relative; overflow: hidden; }
+.pnl .stage model-viewer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pnl .buy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); }
+.pnl[data-stock="out"] .stage model-viewer { opacity: .4; }
+@media (max-width: 1199px) { .zc .pin { gap: var(--space-40); } .zc .track { --zc-gap: 240px; } .pnl { gap: var(--space-40); } .pnl .info { flex-basis: 360px; } }
+/* Portrait tablets under 1024 (Figma tablet frame is 1024 landscape): text above, wide 3D stage below, still pinned */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  .pnl { flex-direction: column; align-items: stretch; gap: var(--space-32); }
+  .pnl .info { flex: none; }
+  .pnl .stage { flex: 1; height: auto; min-height: 0; }
+}
+/* Mobile, short landscape screens (phones held sideways) + reduced motion: no pin, panels stack */
+@media (max-width: 767px), (max-height: 599px) and (orientation: landscape) {
+  .zc { height: auto; }
+  .zc .pin { position: static; height: auto; overflow: visible; gap: var(--space-32); padding: var(--sec-y) var(--gut); }
+  .zc .view { display: block; } .zc .track { flex-direction: column; gap: var(--space-32); transform: none !important; }
+  .zc .zprog, .zc .snap { display: none; }
+  .pnl { width: auto; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-16); }
+  .pnl .info { display: contents; }
+  .pnl .pname { order: 2; } .pnl .pdesc { order: 3; } .pnl .stage { order: 4; } .pnl .buy { order: 5; }
+  .pnl .pdesc { font: 400 14px/20px var(--font-body); } /* = Body/Regular (Figma mobile) */
+  .pnl .stage { flex: none; height: auto; max-height: none; aspect-ratio: 1; margin: 0; }
+  .pnl .buy { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); }
+  .pnl .buy .hb-badge { order: 3; }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
+  .zc { height: auto; } .zc .pin { position: static; height: auto; } .zc .snap, .zc .zprog { display: none; }
+  .zc .view { display: block; } /* full width: as a flex row the stacked column shrank to the text and the 3D stage collapsed to 0 */
+  .zc .track { flex-direction: column; gap: var(--space-80); transform: none !important; } .pnl { width: auto; } .pnl .stage { height: 584px; }
+  #zcN { display: none; } /* "01 / 03" means nothing when all three panels are stacked */
+}
+
+/* 04 Heritage — pinned crossfade, 3 stops (Figma "Heritage / Story" component) */
+.zs { position: relative; height: 340vh; /* ~0.8 of a screen per stop (user: a little faster; was 430vh) */ background: var(--neutral-900); color: var(--text-white); }
+/* Touch screens: fully native scrolling — no smooth-scroll library and no snap stops (user: free, natural flicks) */
+/* …and lighter motion: blur on large images (Heritage, Lookbook) and the 3D canvases drops frames on phones right at section
+   boundaries, and the flick then "jumps" ahead when the phone catches up. Touch: blur on text only; images/3D fade + rise, no photo zoom. */
+@media (pointer: coarse) {
+  /* text keeps its blur (cheap); big images, product cards and 3D stages only fade + rise (user decision) */
+  .zh .charm.rv, .pnl .stage.rv, #zs .photo.rv, #zsW.rv, .tile .lph.rv, #zpCards > hubs-product-card.rv { filter: none; }
+  .zs .photo img, .zs .photo img.on, .zs .photo.scrub img, .zs .photo.scrub img.on { transform: none; transition: none; }
+}
+/* Vertical layout (Figma Heritage / Story, 2026-12-19): [vertical indicator | text] on the left, the photo stays on the right
+   (mobile: photo on top). Scrolling changes the stop; nothing moves sideways. */
+.zs .pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: flex-start; gap: var(--space-48); padding: var(--sec-y) var(--gut); overflow: hidden; }
+.zs .cnt { color: var(--neutral-400); }
+.zs .content { flex: 1; min-height: 0; display: flex; justify-content: space-between; align-items: center; gap: var(--space-40); }
+.zs .left { align-self: stretch; flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: clamp(32px, 4vw, 80px); }
+.zs .text { flex: 0 1 760px; width: 760px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-32); }
+.zs .yr { display: flex; overflow: hidden; height: 1em; } /* digits roll inside fixed 1em slots */
+.zs .yr .d { position: relative; display: inline-block; }
+.zs .yr .d > span { display: block; }
+.zs .yr .d .out { position: absolute; left: 0; top: 0; }
+.zs .tx { display: grid; } .zs .tx > div { grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--space-32); opacity: 0; visibility: hidden; transition: opacity var(--duration-slow) var(--ease-standard), visibility 0s linear var(--duration-slow); }
+.zs .tx > div.on { opacity: 1; visibility: visible; transition-delay: 0s; animation: blur-in var(--motion-reveal-duration) var(--ease-enter) both; }
+.zs .tx p { color: var(--neutral-300); max-width: 560px; }
+.zs .photo { position: relative; width: 840px; max-width: 48%; height: min(700px, 100%); aspect-ratio: 840 / 700; border-radius: var(--radius-xl); overflow: hidden; background: var(--neutral-800); }
+.zs .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1); transition: opacity var(--duration-slower) var(--ease-standard), transform 0s linear var(--duration-slower); }
+.zs .photo.scrub img, .zs .photo.scrub img.on { opacity: 1; transition: transform 8s linear; } /* pinned: each new photo grows up from the bottom edge, driven by the scroll (clip-path set in JS) */
+.zs .photo:not(.scrub) img { transition: clip-path var(--duration-slower) var(--ease-enter), transform 8s linear; opacity: 1; } /* not pinned (short screens / reduced motion): same bottom-up reveal on click */
+.zs .photo img.on { opacity: 1; transform: scale(1.06); transition: opacity var(--duration-slower) var(--ease-standard), transform 8s linear; } /* slow zoom 1.00 → 1.06 while the stop is on screen */
+/* vertical indicator: as tall as the photo; dots at top / middle / bottom, labels beside them */
+.zs .tl { flex: none; display: flex; gap: var(--space-16); height: min(700px, 100%); }
+.zs .rail { position: relative; width: 10px; height: 100%; padding: 5px 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+.zs .rail::before { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: var(--neutral-700); }
+.zs .rail .pr { position: absolute; top: 0; left: 4px; width: 2px; height: 0; background: var(--brand-red); } /* follows the scroll, top → bottom */
+.zs .rail i { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--neutral-600); transition: background-color var(--duration-base) var(--ease-standard); }
+.zs .rail i.on { background: var(--neutral-0); }
+.zs .lbls { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+.zs .lbls button { font: inherit; /* buttons do not inherit the parent text style by default (Safari fell back to Times) */ padding: 0; border: 0; background: none; color: var(--neutral-500); cursor: pointer; transition: color var(--duration-base) var(--ease-standard); }
+.zs .lbls button[aria-current="true"] { color: var(--text-white); }
+.zs .lbls button:focus-visible { outline: 2px solid var(--neutral-0); outline-offset: 2px; }
+@media (max-width: 1199px) {
+  .zs .pin { gap: var(--space-40); }
+  .zs .left { flex: 1 1 auto; gap: var(--space-24); }
+  .zs .text { flex: 1 1 auto; width: auto; gap: var(--space-24); } .zs .tx > div { gap: var(--space-24); }
+  .zs .photo { width: 440px; max-width: 46%; height: auto; max-height: 100%; aspect-ratio: 1; } /* Figma tablet 440×440 */
+  .zs .tl { height: min(440px, 100%); }
+  .zs:not(.static) .lbls { display: none; } /* tablet + mobile: the line only (the year and the 0x / 03 counter say where you are) */
+  .zs .yr-row { display: block; } /* tablet: the year sits above the text + photo row */
+}
+@media (min-width: 1200px) { .zs .yr-row { display: none; } .zs .text .yr { font-size: min(196px, 12.5vw); } } /* Year/196 shrinks below ~1570 so it stays inside the narrower text column */
+@media (min-width: 768px) and (max-width: 1199px) { .zs .text .yr { display: none; } }
+/* Tablet + mobile (Figma Heritage / Story · Tablet / Mobile, 2026-12-19): simple — no pin, no indicator line. One swipe card per year
+   (photo, year, title, text); swiping left/right goes to the next year, the next card peeks in, the 0x / 03 counter follows.
+   The pinned vertical-scroll version is desktop only (≥1200). */
+.zsw { display: none; }
+@media (max-width: 1199px) {
+  .zs { height: auto; }
+  .zs .pin { position: static; height: auto; overflow: visible; gap: var(--space-24); padding: var(--sec-y) 0; }
+  .zs .shead { padding: 0 var(--gut); }
+  .zs .content, .zs .yr-row { display: none; }
+  .zsw { display: flex; gap: var(--space-12); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gut); padding: 0 var(--gut); overscroll-behavior-x: contain; scrollbar-width: none; }
+  .zsw::-webkit-scrollbar { display: none; }
+  .zs .cprog { margin: 0 var(--gut); } /* Carousel Progress (on-dark) under the cards — swipe or drag */
+  .zsw .slide { flex: 0 0 calc(100% - 40px); min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--space-16); } /* 40px of the next card peeks in */
+  .zsw .sph { aspect-ratio: 330 / 260; border-radius: var(--radius-xl); overflow: hidden; background: var(--neutral-800); }
+  .zsw .sph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .zsw .syr { color: var(--text-white); }
+  .zsw .stx { display: flex; flex-direction: column; gap: var(--space-12); } .zsw .stx h3 { overflow-wrap: break-word; } /* 320px phones: a long word may wrap */
+  .zsw .stx p { color: var(--neutral-300); font: 400 14px/20px var(--font-body); } /* = Body/Regular */
+}
+@media (min-width: 768px) and (max-width: 1199px) { .zsw .slide { flex-basis: 440px; } .zsw .sph { aspect-ratio: 440 / 340; } } /* Figma tablet cards 440 wide */
+/* Short landscape screens + reduced motion: Heritage does not pin (.static); the indicator labels show on every device and switch the stop */
+@media (max-height: 599px) and (orientation: landscape) { .zs { height: auto; } .zs .pin { position: static; height: auto; min-height: 100vh; min-height: 100svh; } .pnl .stage { aspect-ratio: auto; height: 70vh; } }
+@media (prefers-reduced-motion: reduce) { .zs { height: auto; } .zs .pin { position: static; height: auto; min-height: 100vh; min-height: 100svh; } .zs .snap { display: none; } .zs .photo img.on { transform: none; } }
+
+/* 05 Lookbook — two photos with + markers (desktop/tablet: popover · mobile: pill → bottom sheet) */
+.zl { padding: var(--sec-y) var(--gut); display: flex; flex-direction: column; gap: var(--space-48); }
+.zl .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-24); }
+.tile { display: flex; flex-direction: column; gap: var(--space-16); }
+.tile .lph { position: relative; aspect-ratio: 900 / 872; border-radius: var(--radius-xl); overflow: hidden; background: var(--neutral-100); }
+.tile .lph > img { width: 100%; height: 100%; object-fit: cover; }
+.tile .mk { position: absolute; transform: translate(-50%, -50%); z-index: 1; }
+.tile .mk .hb-ibtn { transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast); }
+.tile .mk .hb-ibtn svg { transition: rotate var(--duration-base) var(--ease-enter); }
+.tile .mk.open .hb-ibtn svg { rotate: 45deg; }
+.tile .mk::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--neutral-0) 70%, transparent); animation: mk-pulse 2.4s var(--ease-standard) infinite; pointer-events: none; }
+@keyframes mk-pulse { 0% { opacity: .9; transform: scale(.85); } 70%, 100% { opacity: 0; transform: scale(1.35); } }
+.tile .pill { display: none !important; align-self: flex-start; } /* hubs-button sets inline display, so the hide needs !important */
+.lpop { position: absolute; z-index: 5; width: 250px; padding: var(--space-12); border-radius: var(--radius-xl); background: var(--neutral-0); box-shadow: inset 0 0 0 1px var(--neutral-200);
+  display: flex; flex-direction: column; gap: var(--space-12); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity var(--motion-content-duration) var(--ease-enter), transform var(--motion-content-duration) var(--ease-enter), visibility 0s linear var(--motion-content-duration); }
+.lpop.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.lpop hubs-product-card { width: 224px; }
+@media (max-width: 1199px) { .zl { gap: var(--space-40); } .zl .tiles { gap: var(--space-16); } .tile .lph { aspect-ratio: 472 / 620; } }
+@media (max-width: 767px) {
+  .zl { gap: var(--space-32); }
+  .zl .tiles { grid-template-columns: 1fr; gap: var(--space-32); }
+  .tile { gap: var(--space-12); } .tile .lph { aspect-ratio: 370 / 400; }
+  .tile .mk { display: none; } .tile .pill { display: inline-flex !important; }
+}
+@media (prefers-reduced-motion: reduce) { .tile .mk::before { animation: none; opacity: 0; } }
+/* Look sheet (mobile) — Figma "Zarapkhana / Look Sheet" on Overlay/Scrim 60% */
+.lks { position: fixed; inset: 0; z-index: 70; visibility: hidden; transition: visibility 0s linear 300ms; }
+.lks.open { visibility: visible; transition-delay: 0s; }
+.lks .sc { position: absolute; inset: 0; background: color-mix(in srgb, var(--neutral-900) 60%, transparent); opacity: 0; transition: opacity 300ms var(--ease-standard); }
+.lks.open .sc { opacity: 1; }
+.lks .lkp { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-16) var(--space-16) calc(var(--space-24) + env(safe-area-inset-bottom)); border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--neutral-0); transform: translateY(100%); transition: transform 300ms var(--ease-enter); touch-action: pan-x; }
+.lks.open .lkp { transform: translateY(var(--drag, 0px)); }
+.lks.drag .lkp { transition: none; }
+.lks .hd { display: flex; align-items: center; gap: var(--space-16); } .lks .hd h2 { flex: 1; }
+.lks .row { display: flex; gap: var(--space-12); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: calc(-1 * var(--space-16)); padding-right: var(--space-16); }
+.lks .row::-webkit-scrollbar { display: none; }
+.prod { flex: none; width: 224px; display: flex; flex-direction: column; gap: var(--space-12); scroll-snap-align: start; }
+
+/* 06 Shop the collection */
+.zp { padding: var(--sec-y) var(--gut); display: flex; flex-direction: column; gap: var(--space-48); }
+.zp .hd { display: flex; flex-direction: column; gap: var(--space-12); }
+.zp .content { display: flex; gap: var(--space-24); align-items: flex-start; }
+.zp .cards { flex: 1104 1 0; min-width: 0; display: flex; gap: var(--space-16); }
+.zp .cards > hubs-product-card { flex: 1 1 0; min-width: 0; }
+.bp { flex: 696 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); padding: var(--space-40); border-radius: var(--radius-xl); background: var(--neutral-50); }
+.bp .logo { width: 176px; height: auto; }
+.bp > p { color: var(--text-secondary); }
+.bp .trust { align-self: stretch; display: flex; flex-direction: column; }
+.bp .trust > div { display: flex; flex-direction: column; gap: 2px; padding: var(--space-16) 0; border-bottom: 1px solid var(--neutral-200); }
+.bp .trust > div:first-child { border-top: 1px solid var(--neutral-200); }
+.bp .trust span { color: var(--text-tertiary); }
+@media (min-width: 1440px) { /* cards fill the row height next to the brand panel (Figma: card 520 ≈ panel 509); below 1440 the cards would get too narrow, so the tablet layout is used */
+  .zp .content { align-items: stretch; }
+  .zp .cards > hubs-product-card { display: flex; }
+  .zp .cards .hb-card { flex: 1; height: auto; }
+  .zp .cards .hb-card .media { flex: 1; min-height: 0; aspect-ratio: auto; }
+}
+@media (max-width: 1439px) { .zp .content { flex-direction: column; } .zp .cards, .bp { flex: none; width: 100%; } }
+@media (max-width: 1199px) { .zp { gap: var(--space-40); } }
+@media (max-width: 767px) {
+  .zp { gap: var(--space-32); padding-right: 0; }
+  .zp .content { gap: var(--space-32); }
+  .zp .cards { gap: var(--space-12); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding-right: var(--gut); }
+  .zp .cards::-webkit-scrollbar { display: none; }
+  .zp .cards > hubs-product-card { flex: 0 0 224px; scroll-snap-align: start; } /* Product Card never narrower than 224 on mobile */
+  .zp .cprog { align-self: stretch; margin: calc(var(--space-20) - var(--space-32)) var(--gut) 0 0; } /* Carousel Progress 20px under the card rail */
+  .bp { width: auto; margin-right: var(--gut); padding: var(--space-20); gap: var(--space-20); }
+  .bp .logo { width: 132px; }
+}
+</style>
+</head>
+<body>
+<div id="site-header"></div><script src="../kit/site.js"></script>
+
+<main>
+<!-- 01 Hero -->
+<section class="zh" aria-labelledby="zhT">
+  <div class="corners t-caption-medium muted"><span>1939 — თბილისი</span><span>2026 — Hubs.ge</span></div>
+  <div class="center">
+    <div class="charm sk">
+      <model-viewer src="3d/borjgali-lite.glb" data-full="3d/borjgali.glb" data-orbit="0deg 75deg 105%" camera-orbit="0deg 75deg 105%" alt="ბორჯღალი — 3D ნაკეთობა" rotation-per-second="18deg" auto-rotate-delay="0" camera-controls disable-zoom disable-pan interaction-prompt="none" shadow-intensity="0" exposure="1.05" touch-action="pan-y"></model-viewer>
+    </div>
+    <div class="txt">
+      <img class="lockup" src="svg/lockup.svg" width="281" height="46" alt="Hubs.ge × ზარაფხანა">
+      <h1 id="zhT" class="t-zk-statement" data-mob="t-zk-statement-mobile"><!-- Figma: hero headline uses Zarapkhana/Statement (40 · mobile 20), same as section 2 -->1939 წლიდან ნაჭედი.<br>ახლა — ნაკრებისთვის.</h1>
+      <hubs-button class="cta" variant="primary" size="lg" href="#zp">კატალოგის ნახვა</hubs-button><!-- Figma Primary Button: large · mobile small; → shop section until a listing page exists -->
+    </div>
+  </div>
+</section>
+
+<!-- 02 Meaning -->
+<section class="zm" aria-label="რატომ ზარაფხანა">
+  <div class="pin"><div class="zmi">
+    <p class="st t-zk-statement" data-mob="t-zk-statement-mobile" data-step="35" id="zmS">ზარაფხანის ოქრომჭედლები 1939 წლიდან ქართულ სიმბოლოებს ოქროსა და ვერცხლში აცოცხლებენ. ახლა ეს სიმბოლოები ნაკრებთან ერთად ყოველ თამაშზე იქნება — ერთობისა და გამარჯვების რწმენის ნიშნად.</p>
+  </div></div>
+</section>
+
+<!-- 03 Collection -->
+<section class="zc" id="zc" aria-labelledby="zcT">
+  <div class="pin">
+    <div class="shead"><h2 id="zcT" class="eyebrow t-caption-medium">კოლექცია</h2><span class="t-body-medium desk" id="zcN" aria-hidden="true">01 / 03</span><span class="t-caption-medium muted mob">3 ნაკეთობა</span></div>
+    <div class="view"><div class="track" id="zcTrack"></div></div>
+    <div class="zprog" aria-hidden="true"><i id="zcBar"></i></div>
+  </div>
+</section>
+
+<!-- 04 Heritage -->
+<section class="zs" id="zs" aria-labelledby="zsT">
+  <div class="pin">
+    <div class="shead"><h2 id="zsT" class="eyebrow t-caption-medium">ისტორია</h2><span class="cnt t-caption-medium" id="zsN">01 / 03</span></div>
+    <div class="yr-row"><div class="yr t-zk-year" aria-hidden="true"></div></div>
+    <div class="content">
+      <div class="left">
+        <div class="tl"><!-- vertical indicator (Figma "Timeline — vertical"): follows the scroll -->
+          <div class="rail" aria-hidden="true"><span class="pr" id="zsPr"></span><i></i><i></i><i></i></div>
+          <div class="lbls t-caption-medium" id="zsL"></div>
+        </div>
+        <div class="text">
+          <div class="yr t-zk-year" data-mob="t-zk-year-mobile" aria-hidden="true"></div>
+          <div class="tx" id="zsTx" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="photo" id="zsPh"></div>
+    </div>
+    <div class="zsw" id="zsW" aria-label="ისტორია — გადაფურცლე"></div><!-- mobile: swipe cards -->
+
+  </div>
+</section>
+
+<!-- 05 Lookbook -->
+<section class="zl" aria-label="ლუქბუქი">
+  <div class="tiles" id="zlTiles"></div>
+</section>
+
+<!-- 06 Shop the collection -->
+<section class="zp" id="zp" aria-labelledby="zpT">
+  <div class="hd"><span class="eyebrow t-caption-medium">ზარაფხანა X Hubs.ge</span><h2 id="zpT" class="t-zk-title" data-mob="t-zk-title-mobile">შეიძინე კოლექცია</h2></div>
+  <div class="content">
+    <div class="cards" id="zpCards"></div>
+    <aside class="bp" aria-label="ზარაფხანა">
+      <img class="logo" src="svg/zarapkhana-logo.svg" width="176" height="48" alt="ზარაფხანა 1939">
+      <p class="t-body-lg-regular">ზარაფხანა 1939 წლიდან ქმნის ქართულ სამკაულს. ეს კოლექცია ხელით არის დამზადებული მათ სახელოსნოში, თბილისში — Hubs.ge-სთვის.</p>
+      <div class="trust">
+        <div><b class="t-body-medium">სინჯით დადასტურებული</b><span class="t-body-regular">ოქრო 14 კარატი · ვერცხლი 925</span></div>
+        <div><b class="t-body-medium">ზარაფხანას გარანტია</b><span class="t-body-regular">საგარანტიო პირობებით</span></div>
+        <div><b class="t-body-medium">მიწოდება Hubs.ge-დან</b><span class="t-body-regular">მთელ საქართველოში</span></div>
+      </div>
+      <hubs-button variant="secondary" size="sm" href="https://zarapkhana.ge" target="_blank">ნახე zarapkhana.ge-ზე</hubs-button>
+    </aside>
+  </div>
+</section>
+</main>
+
+<!-- Look sheet (mobile) -->
+<div class="lks" id="lks" aria-hidden="true">
+  <div class="sc" data-close></div>
+  <div class="lkp" role="dialog" aria-modal="true" aria-labelledby="lksT">
+    <div class="hd"><h2 id="lksT" class="t-h2-mobile"></h2><hubs-icon-button data-close variant="secondary" size="sm" icon="close" label="დახურვა"></hubs-icon-button></div>
+    <div class="row" id="lksRow"></div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const mob = matchMedia('(max-width: 767px)');
+const money = (p) => p.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ₾';
+
+/* ---- Data (Figma Design v1). stock: 'in' | 'low' (count) | 'out' ---- */
+const PRODUCTS = [
+  { id: 'me-var', name: 'მე ვარ საქართველო', price: 80, stock: 'in', left: 0, glb: 'me-var-sakartvelo', img: 'collection-me-var-sakartvelo', card: 'product-me-var-sakartvelo',
+    desc: 'ზარაფხანასა და ეროვნული ნაკრების პირველი თანამშრომლობა — წითელი ბაწარი, ვერცხლის წარწერა და წმინდა გიორგის ფარი.' },
+  { id: 'dzala', name: 'ძალა ერთობაშია', price: 150, stock: 'in', left: 0, glb: 'dzala-ertobashia', img: 'collection-dzala-ertobashia', card: 'product-dzala-ertobashia',
+    desc: 'ყოველი რგოლი — მამაცი, ერთგული მეომარი. ერთად ისინი ქმნიან გაუწყვეტელ ჯაჭვს.' },
+  { id: 'borjgali', name: 'ბორჯღალი', price: 120, stock: 'in', left: 0, glb: 'borjgali', img: 'collection-borjgali', card: 'product-borjgali',
+    desc: 'მზისა და მარადიულობის უძველესი ქართული ნიშანი — სამაჯურზე ან ძეწკვზე.' },
+];
+const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
+const addToCart = (p) => window.Hubs && Hubs.cart ? Hubs.cart.add({ name: p.name, price: money(p.price) }) : null;
+const openQuick = (p) => window.Hubs && Hubs.quickView && Hubs.quickView({ name: p.name, price: p.price, image: `img/${p.card}.webp`, images: [`img/${p.card}.webp`, `img/${p.img}.webp`], category: 'ზარაფხანა × Hubs.ge', onAdd: () => addToCart(p) });
+
+/* Mobile text styles: elements carry their desktop style class and the mobile one in data-mob */
+/* Uppercase styles (Hero, Title) are converted to Georgian capitals by the kit (hubs.js caps), including text rendered later */
+const swapType = () => { $$('[data-mob]').forEach((el) => { const d = el.dataset.desk || (el.dataset.desk = [...el.classList].find((c) => c.startsWith('t-'))); el.classList.toggle(d, !mob.matches); el.classList.toggle(el.dataset.mob, mob.matches); }); };
+mob.addEventListener('change', swapType); swapType();
+/* Hero CTA: Figma Primary Button large on desktop/tablet, small on mobile; smooth-scrolls to the shop section */
+{ const cta = $('.zh .cta'), size = () => cta.setAttribute('size', mob.matches ? 'sm' : 'lg'); mob.addEventListener('change', size); size();
+  cta.addEventListener('click', (e) => { const a = e.target.closest('a[href="#zp"]'); if (!a) return; e.preventDefault();
+    // the sticky header hides while scrolling down, so the section can land at the very top
+    const y = $('#zp').getBoundingClientRect().top + scrollY;
+    window.lenis ? window.lenis.scrollTo(y, { duration: 1.6 }) : scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' }); }); }
+
+/* ---- 02 Meaning: plain statement; the reveal engine splits it into words (#zmS in WORDS, data-step 35 ms) ---- */
+
+/* ---- 03 Collection ---- */
+const stockBadge = (p) => p.stock === 'low' ? `<hubs-badge type="pending">დარჩა ${p.left} ცალი</hubs-badge>` : p.stock === 'out' ? '<hubs-badge type="negative">ამოიწურა</hubs-badge>' : '';
+$('#zcTrack').innerHTML = PRODUCTS.map((p, i) => `
+  <article class="pnl" data-id="${p.id}" data-stock="${p.stock}" aria-label="${esc(p.name)}">
+    <div class="info">
+      <h3 class="pname t-zk-title" data-mob="t-zk-title-mobile">${esc(p.name)}</h3>
+      <p class="pdesc t-body-lg-regular" style="color:var(--text-secondary)">${esc(p.desc)}</p>
+      <div class="buy"><span class="t-h3-semibold">${money(p.price)}</span>${stockBadge(p)}<hubs-button variant="secondary" size="sm" data-add="${p.id}"${p.stock === 'out' ? ' disabled' : ''}>კალათაში დამატება</hubs-button></div>
+    </div>
+    <div class="stage sk"><model-viewer src="3d/${p.glb}-lite.glb" data-full="3d/${p.glb}.glb" alt="${esc(p.name)} — 3D" loading="lazy" data-orbit="0deg 75deg 150%" camera-orbit="0deg 75deg 150%" max-camera-orbit="auto auto 200%" camera-controls disable-zoom disable-pan interaction-prompt="none" rotation-per-second="14deg" auto-rotate-delay="0" shadow-intensity="0" exposure="1.05" touch-action="pan-y"></model-viewer></div>
+  </article>`).join('');
+swapType();
+{ const sec = $('#zc'), track = $('#zcTrack'), num = $('#zcN'), bar = $('#zcBar'), pnls = $$('.pnl', track);
+  let idx = -1;
+  const short = matchMedia('(max-height: 599px) and (orientation: landscape)');
+  const pinned = () => !mob.matches && !reduce.matches && !short.matches;
+  const layout = () => { const w = track.parentElement.clientWidth; track.style.setProperty('--pw', Math.min(innerWidth >= 1200 ? 1280 : 960, w) + 'px'); };
+  const upd = () => {
+    if (!pinned()) { track.style.transform = ''; return; }
+    const r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight, p = Math.min(1, Math.max(0, -r.top / span));
+    const step = pnls[0].offsetWidth + parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap);
+    // the track follows the scroll directly (Lenis smooths it); a short settle (6%) at the start and end of the pin
+    const pos = Math.min(1, Math.max(0, (p - .06) / .88)) * 2;
+    track.style.transform = `translate3d(${-pos * step}px,0,0)`;
+    bar.style.width = `${(1 + pos) / 3 * 100}%`;
+    const i = Math.min(2, Math.round(pos));
+    if (i !== idx) { idx = i; num.textContent = `0${i + 1} / 03`; }
+  };
+  // each 3D stage turns slowly only while it is on screen
+  // 3D load-in C: once a model has loaded AND is on screen, it glides in from a quarter turn away and further back while the light comes up
+  // and its blur clears (~1.6 s). Afterwards it turns slowly, only while on screen.
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const outCubic = (t) => 1 - Math.pow(1 - t, 3), outExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)), lerp = (a, b, t) => a + (b - a) * t;
+  const tween = (ms, ease, fn) => new Promise((res) => { const t0 = performance.now(); const st = (now) => { const t = Math.min(1, (now - t0) / ms); fn(ease(t)); t < 1 ? requestAnimationFrame(st) : res(); }; requestAnimationFrame(st); });
+  const seen = new Set();
+  const spin = (mv) => mv.toggleAttribute('auto-rotate', !!mv.dataset.ready && seen.has(mv) && !reduce.matches);
+  // light-first: the stage shows a shimmer, the ~100–170 KB light model turns in, then the full model is downloaded and swapped in place
+  const upgrade = (mv) => { const full = mv.dataset.full; if (!full || mv.dataset.up) return; mv.dataset.up = 1;
+    fetch(full).then((r) => r.ok ? r.blob() : Promise.reject()).then((b) => { mv.src = URL.createObjectURL(b); }).catch(() => {}); };
+  const ready = (mv) => { mv.dataset.ready = 1; spin(mv); upgrade(mv); hintChip(mv); };
+  const intro = async (mv) => {
+    if (mv.dataset.intro) return; mv.dataset.intro = 1;
+    if (!mv.loaded) await new Promise((r) => mv.addEventListener('load', r, { once: true }));
+    mv.parentElement.classList.add('ok'); // shimmer fades as the model comes in
+    const still = mv.parentElement.querySelector('.still'), [th, ph, r] = mv.dataset.orbit.split(' ').map(parseFloat);
+    if (reduce.matches) { mv.style.opacity = 1; if (still) still.style.opacity = 0; ready(mv); return; }
+    mv.exposure = .25; mv.cameraOrbit = `${th - 95}deg ${ph + 7}deg ${r * 1.6}%`; mv.jumpCameraToGoal();
+    await Promise.all([
+      tween(700, outCubic, (k) => { mv.style.opacity = k; if (still) { still.style.opacity = 1 - k; still.style.filter = `blur(${6 * k}px)`; } }),
+      tween(1300, outCubic, (k) => { mv.exposure = lerp(.25, 1.05, k); if (!coarse) mv.style.filter = `blur(${lerp(10, 0, k)}px)`; }), // no blur on touch screens (keeps scrolling smooth)
+      tween(1600, outExpo, (k) => { mv.cameraOrbit = `${lerp(th - 95, th, k)}deg ${lerp(ph + 7, ph, k)}deg ${lerp(r * 1.6, r, k)}%`; mv.jumpCameraToGoal(); }),
+    ]);
+    mv.style.filter = ''; if (still) still.remove(); ready(mv);
+  };
+  // rotate hint — desktop: Badge "↻ ატრიალე" follows the cursor over a ready 3D stage (hidden while dragging);
+  // touch: Badge chip "↔ გადაატრიალე" in the stage corner until the first drag of any piece (once per session)
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let tried = sessionStorage.getItem('zkRot') === '1';
+  const hintChip = (mv) => { if (fine || tried || !mv.closest('.pnl')) return; /* collection stages only (on the hero it covered the charm) */ let c = mv.parentElement.querySelector('.rot-chip');
+    if (!c) { c = document.createElement('hubs-badge'); c.className = 'rot-chip'; c.setAttribute('type', 'bold'); c.textContent = '↔ გადაატრიალე'; mv.parentElement.append(c); }
+    requestAnimationFrame(() => c.classList.add('on')); };
+  $$('model-viewer').forEach((mv) => mv.addEventListener('camera-change', (e) => { if (e.detail.source !== 'user-interaction' || tried) return;
+    tried = true; sessionStorage.setItem('zkRot', '1'); $$('.rot-chip').forEach((c) => c.classList.remove('on')); }));
+  if (fine) { const tip = document.createElement('hubs-badge'); tip.className = 'rot'; tip.setAttribute('type', 'bold'); tip.textContent = '↻ ატრიალე'; tip.setAttribute('aria-hidden', 'true'); document.body.append(tip);
+    let drag = false;
+    $$('model-viewer').forEach((mv) => {
+      mv.addEventListener('pointermove', (e) => { if (!mv.dataset.ready || drag) return; tip.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 16}px)`; tip.classList.add('on'); });
+      mv.addEventListener('pointerleave', () => tip.classList.remove('on'));
+      mv.addEventListener('pointerdown', () => { drag = true; tip.classList.remove('on'); }); });
+    addEventListener('pointerup', () => { drag = false; });
+    addEventListener('scroll', () => tip.classList.remove('on'), { passive: true }); }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const mv = e.target;
+    e.isIntersecting ? seen.add(mv) : seen.delete(mv);
+    if (e.isIntersecting) intro(mv); spin(mv); }), { threshold: .4 });
+  $$('model-viewer').forEach((m) => io.observe(m));
+  addEventListener('scroll', upd, { passive: true }); // update on the scroll itself (no frame wait), so fast jumps never show a stale position
+  addEventListener('resize', () => { layout(); upd(); });
+  [mob, reduce].forEach((m) => m.addEventListener('change', () => { layout(); upd(); }));
+  layout(); upd();
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (!b || b.hasAttribute('disabled')) return; const p = byId[b.dataset.add]; if (p) addToCart(p); });
+
+/* ---- 04 Heritage ---- */
+const STOPS = [
+  { y: '1939', title: 'სახელოსნოებიდან ფაბრიკამდე', body: 'შარდენისა და ვერცხლის ქუჩების პატარა სახელოსნოების ოქრომჭედლები ერთიანდებიან და აარსებენ თბილისის საიუველირო ფაბრიკას.', img: 'heritage-1939', alt: 'ოქრომჭედლის ხელები ნაკეთობით, 1939' },
+  { y: '2005', title: 'სახელი ბრუნდება', body: 'საწარმო კერძო ხდება და ძველ სახელს — „ზარაფხანას" — იბრუნებს. მთავარი იგივე რჩება: ქართული საიუველირო მემკვიდრეობის შენარჩუნება.', img: 'heritage-2005', alt: 'ზარაფხანის ნაკეთობა, 2005' },
+  { y: '2026', title: 'ზარაფხანა X Hubs.ge', body: '86 წლის ხელობა ფეხბურთს ხვდება — სამი ნაკეთობა ეროვნული სიმბოლოებით, გულშემატკივრისთვის.', img: 'heritage-today', alt: 'ბაწრის სამაჯური მაჯაზე სტადიონზე' },
+];
+{ const sec = $('#zs'), tx = $('#zsTx'), ph = $('#zsPh'), lbls = $('#zsL'), pr = $('#zsPr'), cnt = $('#zsN'), dots = $$('.rail i', sec), yrs = $$('.yr', sec);
+  tx.innerHTML = STOPS.map((s) => `<div><h3 class="t-zk-title" data-mob="t-zk-title-mobile">${esc(s.title)}</h3><p class="t-body-lg-regular">${esc(s.body)}</p></div>`).join('');
+  ph.innerHTML = STOPS.map((s, i) => `<img src="img/${s.img}.webp" alt="${esc(s.alt)}"${i ? ' loading="lazy"' : ''}>`).join('');
+  lbls.innerHTML = STOPS.map((s, i) => `<button type="button" data-i="${i}" aria-current="false">${esc(s.y)}</button>`).join('');
+  // mobile swipe cards: photo, year, title, text; the counter follows the card in view
+  const sw = $('#zsW'), swipeMQ = matchMedia('(max-width: 1199px)');
+  sw.innerHTML = STOPS.map((s) => `<article class="slide"><div class="sph"><img src="img/${s.img}.webp" alt="${esc(s.alt)}" loading="lazy"></div>
+    <div class="syr t-zk-year-mobile">${esc(s.y)}</div><div class="stx"><h3 class="t-zk-title-mobile">${esc(s.title)}</h3><p>${esc(s.body)}</p></div></article>`).join('');
+  if (window.Hubs && Hubs.carouselProgress) Hubs.carouselProgress(sw, sw, { dark: true }); // mobile: Carousel Progress under the cards
+  sw.addEventListener('scroll', () => { if (!swipeMQ.matches) return; const max = sw.scrollWidth - sw.clientWidth; // position along the row → 01–03 (works when 2–3 cards fit, e.g. iPad)
+    cnt.textContent = `0${max > 4 ? Math.round(sw.scrollLeft / max * 2) + 1 : 1} / 03`; }, { passive: true });
+  swapType();
+  const setYear = (el, txt, roll) => {
+    const old = el.dataset.v || ''; el.dataset.v = txt; el.setAttribute('aria-label', txt);
+    if (!roll || !old) { el.innerHTML = [...txt].map((c) => `<span class="d"><span>${esc(c)}</span></span>`).join(''); return; }
+    const a = [...old], b = [...txt], n = Math.max(a.length, b.length), dir = STOPS.findIndex((s) => s.y === txt) > STOPS.findIndex((s) => s.y === old) ? 1 : -1;
+    el.innerHTML = Array.from({ length: n }, (_, k) => `<span class="d">${a[k] && a[k] !== b[k] ? `<span class="out">${esc(a[k])}</span>` : ''}<span class="in">${esc(b[k] || '')}</span></span>`).join('');
+    $$('.d', el).forEach((d, k) => { const o = d.querySelector('.out'), i = d.querySelector('.in'); if (!o) return; const opt = { duration: 400, delay: k * 40, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' };
+      o.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-100 * dir}%)` }], opt); i.animate([{ transform: `translateY(${100 * dir}%)` }, { transform: 'translateY(0)' }], opt); });
+  };
+  let cur = -1;
+  const show = (i) => { if (i === cur) return; const first = cur < 0; cur = i;
+    yrs.forEach((y) => setYear(y, STOPS[i].y, !first && !reduce.matches));
+    [...tx.children].forEach((d, k) => d.classList.toggle('on', k === i));
+    [...ph.children].forEach((m, k) => m.classList.toggle('on', k === i)); // .on = slow zoom on the current photo
+    $$('button', lbls).forEach((b, k) => b.setAttribute('aria-current', k === i));
+    cnt.textContent = `0${i + 1} / 03`;
+    if (!pinned()) { dots.forEach((d, k) => d.classList.toggle('on', k <= i)); pr.style.height = `${i * 50}%`; [...ph.children].forEach((m, k) => { m.style.clipPath = k <= i ? 'inset(0% 0 0 0)' : 'inset(100% 0 0 0)'; }); } };
+  const shortH = matchMedia('(max-height: 599px) and (orientation: landscape)');
+  const pinned = () => !reduce.matches && !shortH.matches && !swipeMQ.matches; // tablet + phones: swipe cards, no pin (user: scroll animation on desktop only)
+  // q: 0 → 2 across the pin (short settle at both ends). Line, dots and photos follow q continuously; the year, title and counter change at the midpoint
+  const qOf = () => { const r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight, p = Math.min(1, Math.max(0, -r.top / span)); return Math.min(1, Math.max(0, (p - .06) / .88)) * 2; };
+  const upd = () => { sec.classList.toggle('static', !pinned()); if (!pinned()) { ph.classList.remove('scrub'); return; } ph.classList.add('scrub');
+    const q = qOf();
+    pr.style.height = `${q * 50}%`; // vertical indicator: fills top → bottom
+    dots.forEach((d, k) => d.classList.toggle('on', q >= k - .02));
+    // next photo rises from the bottom edge over the current one between 30% and 70% of the way to the next year
+    [...ph.children].forEach((m, k) => { const w = k === 0 ? 1 : Math.min(1, Math.max(0, (q - (k - 1) - .3) / .4)); m.style.clipPath = `inset(${((1 - w) * 100).toFixed(2)}% 0 0 0)`; });
+    show(Math.min(2, Math.round(q))); };
+  lbls.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i;
+    if (pinned()) { const span = sec.offsetHeight - innerHeight; const top = sec.offsetTop + span * (.06 + .88 * i / 2); window.lenis ? window.lenis.scrollTo(top, { duration: 1.4 }) : scrollTo({ top, behavior: reduce.matches ? 'auto' : 'smooth' }); } else show(i); });
+  addEventListener('scroll', upd, { passive: true }); // update on the scroll itself (no frame wait), so fast jumps never show a stale position addEventListener('resize', upd);
+  show(0); upd();
+}
+
+/* ---- 05 Lookbook ---- */
+// Marker positions in image space (source 895×1120), measured from the Figma desktop tiles; kept on the piece at every crop
+const LOOKS = [
+  { key: 'matchday', title: 'ქომაგი', cap: 'ქომაგი  ·  მე ვარ საქართველო, ძალა ერთობაშია', img: 'lookbook-matchday', alt: 'გულშემატკივარი წითელ მაისურში, მაჯაზე ზარაფხანის სამაჯურები',
+    pins: [{ id: 'me-var', x: .620, y: .470 }, { id: 'dzala', x: .330, y: .600 }] },
+  { key: 'everyday', title: 'ყოველდღე', cap: 'ყოველდღე  ·  ბორჯღალი', img: 'lookbook-everyday', alt: 'ქალი სელის პერანგში, ყელზე ბორჯღალის ძეწკვი',
+    pins: [{ id: 'borjgali', x: .600, y: .620 }] },
+];
+const IW = 895, IH = 1120;
+const card = (p, dev) => `<hubs-product-card variant="landing" device="${dev}" name="${esc(p.name)}" price="${p.price}" image="img/${p.card}.webp" href="#" data-qv="${p.id}"></hubs-product-card>`;
+const prodBlock = (p) => `<div class="prod">${card(p, 'mobile')}<hubs-button variant="secondary" size="sm" full data-add="${p.id}"${p.stock === 'out' ? ' disabled' : ''}>კალათაში დამატება</hubs-button></div>`;
+$('#zlTiles').innerHTML = LOOKS.map((l, t) => `
+  <figure class="tile" data-t="${t}" style="margin:0">
+    <div class="lph"><img src="img/${l.img}.webp" alt="${esc(l.alt)}" loading="lazy">
+      ${l.pins.map((m, k) => `<span class="mk" data-p="${k}"><button class="hb-ibtn secondary md" type="button" aria-expanded="false" aria-label="${esc(byId[m.id].name)} — ნახე ნაკეთობა">${Hubs_icon('plus')}</button></span>`).join('')}
+    </div>
+    <figcaption class="t-body-medium">${esc(l.cap)}</figcaption>
+    <hubs-button class="pill" variant="secondary" size="sm" data-sheet="${t}">ნახე ნაკეთობები (${l.pins.length})</hubs-button>
+  </figure>`).join('');
+function Hubs_icon(n) { return window.HubsIcons ? HubsIcons.svg(n, 16) : '+'; }
+// place markers on the image's own coordinates under object-fit: cover
+const place = () => $$('.tile').forEach((tile) => { const ph = $('.lph', tile), w = ph.clientWidth, h = ph.clientHeight, s = Math.max(w / IW, h / IH), ox = (w - IW * s) / 2, oy = (h - IH * s) / 2;
+  $$('.mk', tile).forEach((mk) => { const m = LOOKS[tile.dataset.t].pins[mk.dataset.p]; mk.style.left = ox + m.x * IW * s + 'px'; mk.style.top = oy + m.y * IH * s + 'px'; }); });
+new ResizeObserver(place).observe($('#zlTiles')); place();
+// Popover (desktop / tablet): click a marker
+{ const pop = document.createElement('div'); pop.className = 'lpop'; pop.setAttribute('role', 'dialog'); let openMk = null, hideT;
+  const close = () => { if (!openMk) return; pop.classList.remove('open'); openMk.classList.remove('open'); $('button', openMk).setAttribute('aria-expanded', 'false'); openMk = null; };
+  const open = (mk) => { clearTimeout(hideT); if (openMk === mk) return; close(); const tile = mk.closest('.tile'), ph = $('.lph', tile), p = byId[LOOKS[tile.dataset.t].pins[mk.dataset.p].id];
+    pop.innerHTML = prodBlock(p).replace('class="prod"', 'class="prod" style="width:224px"'); pop.setAttribute('aria-label', p.name); ph.appendChild(pop);
+    const mx = mk.offsetLeft, my = mk.offsetTop, W = 250, H = pop.offsetHeight || 434, gap = 28;
+    const left = mx + gap + W <= ph.clientWidth ? mx + gap : Math.max(8, mx - gap - W);
+    pop.style.left = left + 'px'; pop.style.top = Math.min(Math.max(8, my - H / 2), ph.clientHeight - H - 8) + 'px';
+    requestAnimationFrame(() => pop.classList.add('open')); mk.classList.add('open'); $('button', mk).setAttribute('aria-expanded', 'true'); openMk = mk; };
+  $('#zlTiles').addEventListener('click', (e) => { const mk = e.target.closest('.mk'); if (mk) { openMk === mk ? close() : open(mk); return; } if (!e.target.closest('.lpop')) close(); });
+  // opens on click only (designer decision), no hover
+  document.addEventListener('click', (e) => { if (openMk && !e.target.closest('.tile')) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openMk) { const b = $('button', openMk); close(); b.focus(); } });
+  addEventListener('resize', close); }
+// Look sheet (mobile): pill → bottom sheet; ✕, scrim tap or swipe down closes
+{ const lks = $('#lks'), sh = $('.lkp', lks), row = $('#lksRow'); let lastFocus, y0 = null;
+  const lockScroll = (on) => { document.documentElement.style.overflow = on ? 'hidden' : ''; };
+  const open = (t) => { const l = LOOKS[t]; $('#lksT').textContent = l.title; row.innerHTML = l.pins.map((m) => prodBlock(byId[m.id])).join(''); row.scrollLeft = 0;
+    lastFocus = document.activeElement; lks.classList.add('open'); lks.setAttribute('aria-hidden', 'false'); lockScroll(true); window.lenis && window.lenis.stop(); setTimeout(() => lks.querySelector('hubs-icon-button[data-close] button')?.focus(), 320); };
+  const close = () => { lks.classList.remove('open'); lks.setAttribute('aria-hidden', 'true'); lks.style.removeProperty('--drag'); lockScroll(false); window.lenis && window.lenis.start(); lastFocus && lastFocus.focus && lastFocus.focus(); };
+  $('#zlTiles').addEventListener('click', (e) => { const b = e.target.closest('[data-sheet]'); if (b) open(+b.dataset.sheet); });
+  lks.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lks.classList.contains('open')) close(); });
+  sh.addEventListener('touchstart', (e) => { if (e.target.closest('.row')) return; y0 = e.touches[0].clientY; lks.classList.add('drag'); }, { passive: true });
+  sh.addEventListener('touchmove', (e) => { if (y0 == null) return; lks.style.setProperty('--drag', Math.max(0, e.touches[0].clientY - y0) + 'px'); }, { passive: true });
+  sh.addEventListener('touchend', (e) => { if (y0 == null) return; const d = e.changedTouches[0].clientY - y0; y0 = null; lks.classList.remove('drag'); if (d > 80) close(); else lks.style.removeProperty('--drag'); });
+  mob.addEventListener('change', () => lks.classList.contains('open') && close()); }
+
+/* ---- 06 Shop: product cards (mobile variant under 768), card / eye → quick view ---- */
+$('#zpCards').innerHTML = PRODUCTS.map((p) => card(p, mob.matches ? 'mobile' : 'desktop')).join('');
+if (window.Hubs && Hubs.carouselProgress) Hubs.carouselProgress($('#zpCards')); // mobile: Carousel Progress under the card rail
+mob.addEventListener('change', () => $$('#zpCards hubs-product-card').forEach((c) => c.setAttribute('device', mob.matches ? 'mobile' : 'desktop')));
+document.addEventListener('click', (e) => { const c = e.target.closest('hubs-product-card[data-qv]'); if (!c || e.target.closest('[data-a="wish"]')) return; e.preventDefault(); openQuick(byId[c.dataset.qv]); }, true);
+
+/* ---- Reveal: every text and element fades up out of a blur as it enters (batched, ~90ms apart; headings word by word, 70ms) ---- */
+if (!reduce.matches) {
+  const BLOCKS = ['.zh .corners > span', '.zh .charm', '.zh .lockup', '.zh .cta',
+    '#zc .shead > *', '.pnl .pdesc', '.pnl .buy', '.pnl .stage',
+    '#zs .shead > *', '#zs .yr', '#zs .tx', '#zs .photo', '#zsW',
+    '.tile .lph', '.tile figcaption', '.tile .pill',
+    '.zp .hd > span', '#zpCards > hubs-product-card', '.bp > *'];
+  const WORDS = ['#zhT', '#zmS', '.pnl .pname', '#zpT'];
+  // pinned indicators (Collection progress line, Heritage timeline) are NOT here: they sit in the bottom band of a pinned screen,
+  // never cross the reveal line, and must be visible from the first scroll
+  // split headings into word spans, keeping <br> and other elements
+  const splitWords = (el) => { [...el.childNodes].forEach((n) => { if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
+    const f = document.createDocumentFragment(); n.nodeValue.split(/(\s+)/).forEach((part) => { if (!part) return;
+      if (/^\s+$/.test(part)) f.append(part); else { const w = document.createElement('span'); w.className = 'w2'; w.textContent = part; f.append(w); } });
+    n.replaceWith(f); }); };
+  const onSeen = (es) => {
+    const ins = es.filter((e) => e.isIntersecting).map((e) => e.target).sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+    // swipe rows (mobile shop cards): when one card appears, the whole row reveals together, so cards off to the side are not left hidden
+    ins.slice().forEach((el) => { if (el.parentElement && el.parentElement.id === 'zpCards') [...el.parentElement.children].forEach((c) => { if (c.classList.contains('rv') && !c.classList.contains('in') && !ins.includes(c)) ins.push(c); }); });
+    ins.forEach((el, i) => { const d = Math.min(i, 6) * 70; el.style.setProperty('--rd', d + 'ms');
+      const ws = $$('.w2', el), step = +(el.dataset.step || 70); ws.forEach((w, j) => w.style.setProperty('--rd', d + j * step + 'ms')); // data-step: ms between words
+      void getComputedStyle(el).opacity; ws.forEach((w) => void getComputedStyle(w).opacity); // register the hidden start state first (first paint)
+      el.classList.add('in'); io.unobserve(el); ioTop.unobserve(el);
+      const total = d + (ws.length ? (ws.length - 1) * step : 0) + (parseFloat(getComputedStyle(el).getPropertyValue('--motion-reveal-duration')) || 1000) + 100;
+      setTimeout(() => el.classList.add('done'), total); }); // settled: drop the blur layer
+  };
+  const io = new IntersectionObserver(onSeen, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+  // hero (first screen): no bottom margin — the button sits near the screen edge and its 24px-lower start position fell below the reveal line
+  const ioTop = new IntersectionObserver(onSeen, { threshold: 0 });
+  const watch = (el) => (el.closest('.zh') ? ioTop : io).observe(el);
+  WORDS.forEach((sel) => $$(sel).forEach((el) => { splitWords(el); el.classList.add('rv-w'); watch(el); }));
+  // apply the hidden start state instantly (no transition): elements already painted, like the hero lockup and button, would otherwise
+  // only start fading out and be revealed before they ever looked hidden — so they appeared with no entrance
+  BLOCKS.forEach((sel) => $$(sel).forEach((el) => { el.style.transition = 'none'; el.classList.add('rv'); void el.offsetWidth; el.style.transition = ''; watch(el); }));
+}
+
+/* ---- Smooth scroll (Lenis, gentle): desktop wheel/trackpad only; dialogs and sheets scroll natively ---- */
+if (!reduce.matches) {
+  const startLenis = () => { if (!window.Lenis || window.lenis || matchMedia('(pointer: coarse)').matches) return; // phones/tablets keep their own native touch scrolling
+    window.lenis = new Lenis({ lerp: 0.08, smoothWheel: true, autoRaf: true,
+      prevent: (node) => !!(node.closest && node.closest('.hb-scrim, .lks, .mnav, .msearch, .lsheet, .mega, .sdrop')) }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startLenis); else startLenis();
+}
+}
+</script>
+</body>
+</html>

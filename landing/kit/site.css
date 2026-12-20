@@ -1,0 +1,313 @@
+/* Hubs.ge site chrome — header, mega menu, search, mobile menu, footer. Shared by every page (landing, /zarapkhana).
+   Moved out of landing/index.html; page layout stays in each page. */
+
+/* Base (every page) */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--neutral-0); color: var(--text-primary); font: 400 14px/20px var(--font-body); overflow-x: clip; }
+/* Page scrolls vertically only: html "hidden" also covers browsers without "clip" (old iOS Safari); no sideways rubber-band */
+html { overflow-x: hidden; overscroll-behavior-x: none; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p { margin: 0; font-weight: inherit; }
+.mob { display: none !important; }
+@media (max-width: 767px) { .desk { display: none !important; } .mob { display: revert !important; } }
+
+/* 01 Marquee */
+.marquee { height: 36px; display: flex; align-items: center; justify-content: center; gap: var(--space-12); background: var(--brand-charcoal); color: var(--text-white); } /* Figma 01 Discount bar: Badge bold white + text */
+
+/* 02 Navigation — Figma "Navigation / Two-level" (10709:3656) + "Mega Menu Panel" (10795:6275) + "Category Menu / Rounded" (10800:5626) */
+header { --sb-own: calc(var(--space-40) + 40px + var(--space-16)); /* desktop search bar: 40 top + 40 row + 16 bottom */ position: sticky; top: 0; z-index: 30; background: var(--neutral-0); transition: transform 260ms var(--ease-standard); }
+/* hide on scroll down, reveal on scroll up; transform only while hidden so the fixed scrim keeps its viewport origin */
+header.hide { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) { header { transition: none; } }
+.nm { display: none !important; } .hb-qv .nm { display: flex !important; } /* .nm = mobile-only chrome (header buttons, menu, language, search panels); the quick-view name reuses the class name, keep it visible */
+/* Utility bar */
+.hlinks { height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-48); background: var(--neutral-100); }
+.hlinks nav, .hlinks .ul { display: flex; align-items: center; gap: var(--space-24); }
+.hlinks a { color: var(--text-primary); display: inline-flex; align-items: center; gap: var(--space-4); }
+/* Text links: underline draws in from left to right on hover (same as Link Button) */
+.hlinks a, .mega .grp a > span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--duration-base) var(--ease-enter), color var(--duration-fast) var(--ease-standard); }
+.hlinks a:hover, .hlinks a:focus-visible, .mega .grp .h:hover > span, .mega .grp .h:focus-visible > span { background-size: 100% 1px; } /* sub-category links: colour change only */
+.mega .grp a { align-self: flex-start; }
+.hlinks .vd { width: 1px; height: 12px; background: var(--neutral-300); }
+/* Language: GE bold + small chevron (no popover) */
+/* Main row */
+.bar { display: flex; align-items: center; gap: var(--space-16); height: 65px; padding: var(--space-12) var(--space-48); border-bottom: 1px solid var(--neutral-200); position: relative; background: var(--neutral-0); }
+.bar .logo, .sbar .logo { flex: none; width: 59px; height: 40px; display: flex; align-items: center; } /* Figma Logo frame 59×40 */
+.cats { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 0; margin-left: var(--space-8); overflow: hidden; position: relative; isolation: isolate; }
+/* one shared hover pill that slides between categories (Category Menu / Rounded: hover = Neutral/100, radius/xs 8) */
+.cats .pill { position: absolute; left: 0; top: 50%; height: 36px; margin-top: -18px; width: var(--pw, 0px); translate: var(--px, 0px) 0; opacity: 0; z-index: -1; pointer-events: none;
+  border-radius: var(--radius-md); background: var(--neutral-200); /* Category Menu / Rounded · state=hover: Highlight Neutral/200 */
+  transition: opacity 100ms var(--ease-standard); } /* hover highlight appears on the hovered category; no sliding (NN/g: feedback within 0.1s) */
+.cats .pill.on { opacity: 1; }
+.cats, .srch, .bar .icons { transition: opacity var(--duration-fast) var(--ease-standard); }
+.cat { position: relative; flex: none; padding: 10px var(--space-12); border-radius: var(--radius-md); color: var(--neutral-900); white-space: nowrap; isolation: isolate; }
+/* hover: highlight grows from the centre and fades in (Figma: Smart Animate 180 ms ease-out) */
+.cat::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--radius-md); background: var(--neutral-100);
+  opacity: 0; transform: scale(.7, .6); transition: opacity 180ms var(--ease-enter), transform 180ms var(--ease-enter); }
+.cat::before { display: none; } /* replaced by the shared .pill */
+.cat:focus-visible { outline: 2px solid var(--neutral-900); outline-offset: 2px; }
+.srch { flex: 0 1 280px; min-width: 0; }
+.srch .hb-search { height: 40px; }
+.bar .icons { display: flex; align-items: center; gap: var(--space-4); flex: none; }
+.bar .srch-i { display: none !important; }
+/* Search overlay: a white layer covers the whole top (promo strip, utility bar, main row); the search row sits exactly where the main row is */
+.sbar { position: fixed; top: 0; left: 0; right: 0; height: var(--sb-own); display: flex; align-items: flex-start; padding: var(--space-40) var(--space-48) var(--space-16); /* search row 40px from the top */ background: var(--neutral-0); border-bottom: 1px solid var(--neutral-200);
+  opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity 220ms var(--ease-enter), transform 220ms var(--ease-enter), visibility 0s linear 220ms; }
+.sbar .row { flex: 1; height: 40px; display: flex; align-items: center; gap: var(--space-16); }
+.sbar .fld { flex: 1; display: flex; align-items: center; gap: var(--space-8); }
+.sbar hubs-search { flex: 1; } .sbar .hb-search { height: 40px; box-shadow: inset 0 0 0 1px var(--neutral-900); } /* Input / Search: State=Active */
+/* the results panel starts right under the search bar, covering the rest of the header */
+header.searching .sdrop { top: calc(100% + var(--sb-own) - var(--sb-h, 137px)); }
+header.searching .sbar { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+header.searching .cats, header.searching .srch, header.searching .bar .icons { opacity: 0; pointer-events: none; }
+/* Drop panels (mega + search) */
+.drop { position: absolute; left: 0; right: 0; top: 100%; background: var(--neutral-0); border-bottom: 1px solid var(--neutral-200);
+  opacity: 0; visibility: hidden; transition: opacity 150ms var(--ease-enter), visibility 0s linear 150ms; } /* panel fades; its content rises (content motion) */
+.drop.open { opacity: 1; visibility: visible; transition-delay: 0s; }
+.mega { padding: var(--space-32) var(--space-48); }
+/* sub-category columns sit on the same 6-column grid as the product row below, "ყველა" link in the last column */
+.mega .top { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--space-24); align-items: start; }
+.mega .cols { display: contents; }
+.mega .grp { display: flex; flex-direction: column; gap: var(--space-8); }
+.mega .grp .h { display: inline-flex; align-items: center; gap: 6px; color: var(--text-primary); }
+.mega .grp .h .hubs-icon, .mega .grp .h svg { transition: transform var(--duration-fast) var(--ease-standard); }
+.mega .grp .h:hover svg { transform: translateX(2px); }
+.mega .grp a:not(.h) { color: var(--text-secondary); transition: color var(--duration-fast) var(--ease-standard); }
+.mega .grp a:not(.h):hover, .mega .grp .h:hover { color: var(--text-primary); }
+.mega .all { grid-column: 6; justify-self: end; }
+.mega .prow { margin-top: var(--space-40); } /* no divider, no headline (Figma Mega Menu Panel) */
+/* Every panel is the same height (Figma: 472 = 32 + 408 + 32): the links area fills, so products always sit in the same place */
+.mega .in { height: 408px; display: flex; flex-direction: column; }
+.mega .in > .top { flex: 1; min-height: 0; }
+.mega .in > .prow { flex: none; }
+/* Product row: Product Card / Landing · Device=Menu, min 216px wide (5 fit at 1280 even with a scrollbar), up to 6 in one row */
+.mega .prow { grid-template-columns: repeat(auto-fill, minmax(max(216px, calc((100% - 5 * var(--space-16)) / 6)), 1fr)); grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; column-gap: var(--space-16); overflow: hidden; }
+.mp { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; color: var(--text-primary); }
+.mp .im { height: 180px; padding: var(--space-24); border-radius: var(--radius-xl); background: var(--neutral-100); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.mp .im img { width: 100%; height: 100%; object-fit: contain; transition: transform var(--duration-base) var(--ease-enter); }
+.mp:hover .im img { transform: scale(1.04); }
+.mp .mpn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp:focus-visible { outline: 2px solid var(--neutral-900); outline-offset: 2px; border-radius: var(--radius-xl); }
+/* Short laptop screens: the panel scrolls inside itself instead of running off the bottom */
+@media (max-height: 740px) { .mega.open { max-height: calc(100vh - 137px); overflow-y: auto; } }
+/* switching categories: panel height morphs, old content slides out, new content slides in from the side you moved towards */
+/* Motion: panel opens with a 150ms fade; content (links, then products 60ms later) fades in over 300ms on open and on every category switch; no sliding, height changes instantly */
+.mega { overflow: hidden; border-bottom: 0; box-shadow: inset 0 -1px 0 var(--neutral-200); } /* divider drawn inside, so the panel is exactly 472px */
+/* Content motion (tokens.css): fade + rise, second item one stagger later */
+.sdrop.enter > * > * { animation: content-in var(--motion-content-duration) var(--ease-enter) both; }
+.sdrop.enter > * > :last-child { animation-delay: var(--motion-stagger); }
+/* Header mega menu: a slightly longer fade so the category switch is easy to notice */
+.mega .in.enter > * { animation: content-in calc(var(--motion-content-duration) * 1.5) var(--ease-enter) both; }
+.mega .in.enter > :last-child { animation-delay: calc(var(--motion-stagger) * 1.5); }
+@keyframes content-in { from { opacity: 0; transform: translateY(var(--motion-content-distance)); } }
+/* Fan-shop panel (Figma Mega Menu Panel · Category=ფან-შოპი): links take the first 2 of the 6 grid columns, two image cards fill the rest */
+.mega .fan { display: flex; flex-direction: row; gap: var(--space-24); }
+.mega .fan .fl { flex: 0 0 calc((100% - 5 * var(--space-24)) / 3 + var(--space-24)); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-24); }
+.mega .fan .fcols { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-24); }
+.mega .fan .fcards { flex: 1; min-width: 0; display: flex; gap: var(--space-16); } /* cards span grid columns 3–6 */
+.mega .fcard { position: relative; flex: 1 1 0; min-width: 0; height: 100%; border-radius: var(--radius-xl); overflow: hidden; display: flex; align-items: flex-end; padding: var(--space-16); color: var(--text-white); }
+.mega .fcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-base) var(--ease-enter); }
+.mega .fcard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--neutral-900) 55%, transparent), transparent 55%); }
+.mega .fcard span { position: relative; z-index: 1; }
+.mega .fcard:hover img { transform: scale(1.03); }
+.mega .fcard:focus-visible { outline: 2px solid var(--neutral-900); outline-offset: 2px; }
+.prow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-24); }
+.pc { display: flex; flex-direction: column; gap: var(--space-8); }
+.pc .im { height: 180px; border-radius: var(--radius-md); background: var(--neutral-100); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pc .im img { max-width: 92%; max-height: 86%; object-fit: contain; transition: transform var(--duration-base) var(--ease-enter); }
+.pc:hover .im img { transform: scale(1.04); }
+.pc .pr { color: var(--text-secondary); }
+.pc.ph { pointer-events: none; }
+/* Desktop search dropdown */
+.sdrop { padding: var(--space-24) var(--space-48) var(--space-48); }
+.sdrop .cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-24); }
+.sdrop .cols > div + div { border-left: 1px solid var(--neutral-200); padding-left: var(--space-24); }
+.sh { padding: var(--space-4) 0; margin-bottom: var(--space-8); }
+.pop { display: grid; gap: var(--space-8); }
+.qs a, .pop a { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12); border-radius: var(--radius-md); }
+.qs a { color: var(--text-secondary); } .qs a span, .pop a span { flex: 1; }
+.qs a:hover, .pop a:hover { background: var(--neutral-50); color: var(--text-primary); }
+.pop a .hubs-icon:first-child, .pop a svg:first-child { color: var(--text-tertiary); }
+/* Product: Type=Checkout, Device=Desktop */
+.sp { display: flex; align-items: flex-start; gap: var(--space-24); }
+.sh + .sp { margin-top: var(--space-8); }
+.sp + .sp { margin-top: var(--space-16); padding-top: var(--space-16); border-top: 1px solid var(--neutral-200); }
+.sp .im { width: 80px; height: 90px; flex: none; border-radius: var(--radius-md); background: var(--neutral-100); display: flex; align-items: center; justify-content: center; }
+.sp .im img { max-width: 90%; max-height: 80%; object-fit: contain; }
+.sp .nm2 { flex: 1; } .sp .nm2 small { display: block; color: var(--text-secondary); }
+.sall { display: inline-block; margin-top: var(--space-32); }
+.empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-16); padding: var(--space-24) 0; text-align: center; }
+.empty .eic { width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--neutral-100); display: flex; align-items: center; justify-content: center; }
+.empty p { color: var(--text-secondary); margin-top: var(--space-8); }
+.scrim { position: fixed; inset: var(--scrim-top, 0px) 0 0 0; z-index: -1; /* starts below the header, so the discount bar and nav stay sharp */ background: color-mix(in srgb, var(--neutral-900) 40%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none; transition: opacity 240ms var(--ease-standard); }
+header.dim .scrim { opacity: 1; pointer-events: auto; }
+
+/* Narrow desktop: search collapses to an icon, still expands over the categories */
+@media (max-width: 1439px) {
+  .bar .srch { display: none !important; } .bar .srch-i { display: inline-flex !important; }
+}
+
+/* ---------- Mobile navigation (< 1200) — Figma Device=Mobile ---------- */
+@media (max-width: 1199px) {
+  .nd, .bar .nd { display: none !important; } .nm { display: revert !important; }
+  .bar { height: 68px; padding: var(--space-16); gap: var(--space-8); }
+  .bar .logo { margin-right: auto; }
+  .mnav { position: fixed; inset: 0; z-index: 50; background: var(--neutral-0); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    visibility: hidden; opacity: 0; transform: translateX(-16px); transition: opacity 250ms var(--ease-enter), transform 250ms var(--ease-enter), visibility 0s linear 250ms; }
+  .mnav.open { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  .mh { display: flex; align-items: center; gap: var(--space-8); height: 68px; padding: var(--space-16); position: sticky; top: 0; z-index: 2; background: var(--neutral-0); } /* stays on top while the menu scrolls, like the category page header */
+  .mh .logo { margin-right: auto; }
+  .mbody { padding: 0 var(--space-16) var(--space-24); }
+  .mrow { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: 14px var(--space-12); border: 0; background: none; color: var(--text-primary); text-align: left; cursor: pointer; border-radius: var(--radius-md); }
+  .mrow span { flex: 1; }
+  .mrow:active, .svc a:active { background: var(--neutral-50); }
+  .svc { border-top: 1px solid var(--neutral-200); padding: var(--space-8) var(--space-16) var(--space-24); }
+  .svc a, .svc button { display: flex; align-items: center; gap: var(--space-12); width: 100%; height: 48px; padding: 0 var(--space-12); border: 0; background: none; color: var(--text-primary); cursor: pointer; text-align: left; }
+  .svc .hubs-icon svg, .svc svg { width: 20px; height: 20px; }
+  .svc button { font: inherit; } /* language row: Body/Medium like the other rows (Figma) */
+  .mpage { position: fixed; inset: 0; z-index: 3; /* above the sticky .mh (logo + X) so the category header replaces it */ background: var(--neutral-0); overflow-y: auto; overflow-x: hidden; visibility: hidden; transform: translateX(100%);
+    transition: transform 250ms var(--ease-enter), visibility 0s linear 250ms; }
+  .mpage.open { visibility: visible; transform: none; transition-delay: 0s; }
+  .mnav:not(.open) .mpage { visibility: hidden; }
+  .mph { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--space-8); height: 52px; padding: var(--space-8) var(--space-16); background: var(--neutral-0); }
+  .mph h2 { flex: 1; }
+  .mgroups { padding: var(--space-16) var(--space-16) 0; display: flex; flex-direction: column; gap: 0; }
+  /* Menu Subheader Item: 48px rows (Group heading / Sub-category link / Accordion); grey icons, indented sub-links */
+  .mi { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-height: 48px; padding: 0 var(--space-8); border: 0; background: none; color: var(--text-primary); text-align: left; cursor: pointer; }
+  .mi.h { justify-content: flex-start; }
+  .mi.sub { color: var(--text-secondary); padding-left: 20px; }
+  .mi .hubs-icon, .mi svg { color: var(--text-tertiary); }
+  .mi.sub .hubs-icon, .mi.sub svg { color: inherit; } /* "ყველა პროდუქტი →" arrow matches its text */
+  .mi:active { background: var(--neutral-50); }
+  /* Group open/close: height eases open (content motion token), links fade + settle, chevron turns; closing is a little quicker */
+  .acc-b { display: grid; grid-template-rows: 0fr; transition: grid-template-rows calc(var(--motion-content-duration) * .8) var(--ease-standard); }
+  .acc-i { min-height: 0; overflow: hidden; opacity: 0; transform: translateY(calc(var(--motion-content-distance) * -.5)); transition: opacity calc(var(--motion-content-duration) * .6) var(--ease-standard), transform calc(var(--motion-content-duration) * .6) var(--ease-standard); }
+  .acc-i::after { content: ""; display: block; height: var(--space-8); }
+  .acc.open .acc-b { grid-template-rows: 1fr; transition: grid-template-rows var(--motion-content-duration) var(--ease-enter); }
+  .acc.open .acc-i { opacity: 1; transform: none; transition: opacity var(--motion-content-duration) var(--ease-enter) 60ms, transform var(--motion-content-duration) var(--ease-enter) 60ms; }
+  .acc > .mi .hubs-icon, .acc > .mi svg { transition: rotate var(--motion-content-duration) var(--ease-enter); }
+  .acc.open > .mi .hubs-icon, .acc.open > .mi svg { rotate: 180deg; }
+  .mpop { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-32) 0 var(--space-64) var(--space-16); }
+  .mpop .rail2 { display: flex; gap: var(--space-12); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; padding-right: var(--space-16); }
+  .mpop .mp { flex: 0 0 224px; }
+  .mgroups hr { border: 0; height: 1px; background: var(--neutral-100); margin: 0; } /* Figma: Mobile drawer — minimal (hairline Neutral/100) */
+  .mfan { padding: var(--space-16) var(--space-16) 0; }
+  .mcards { padding: var(--space-8) var(--space-16) 0; display: flex; flex-direction: column; gap: var(--space-8); }
+  .mcard { position: relative; height: 249px; border-radius: var(--radius-xl); overflow: hidden; display: flex; align-items: flex-end; padding: var(--space-16); color: var(--text-white); }
+  .mcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .mcard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--neutral-900) 55%, transparent), transparent 55%); }
+  .mcard span { position: relative; z-index: 1; }
+  /* language sheet */
+  .lsheet { position: fixed; inset: 0; z-index: 60; visibility: hidden; transition: visibility 0s linear 250ms; }
+  .lsheet.open { visibility: visible; transition-delay: 0s; }
+  .lsheet .sc { position: absolute; inset: 0; background: var(--neutral-900); opacity: 0; transition: opacity 250ms var(--ease-standard); }
+  .lsheet.open .sc { opacity: .4; }
+  .lsheet .sh2 { position: absolute; left: 0; right: 0; bottom: 0; background: var(--neutral-0); border-radius: var(--radius-xxl) var(--radius-xxl) 0 0; padding: var(--space-8) var(--space-16) var(--space-32);
+    transform: translateY(100%); transition: transform 250ms var(--ease-enter); }
+  .lsheet.open .sh2 { transform: none; }
+  .lsheet .hd { width: 40px; height: 4px; border-radius: var(--radius-full); background: var(--neutral-300); margin: 0 auto var(--space-16); }
+  .lsheet .tr { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-8); }
+  .lsheet label { display: flex; align-items: center; gap: var(--space-12); height: 48px; cursor: pointer; }
+  .lsheet label span { flex: 1; }
+  .lsheet input { width: 20px; height: 20px; accent-color: var(--neutral-900); margin: 0; }
+  /* mobile search screen */
+  .msearch { position: fixed; inset: 0; z-index: 55; background: var(--neutral-0); overflow-y: auto; overflow-x: hidden; visibility: hidden; opacity: 0; transform: translateY(8px);
+    transition: opacity 250ms var(--ease-enter), transform 250ms var(--ease-enter), visibility 0s linear 250ms; }
+  .msearch.open { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  .msh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-16); background: var(--neutral-0); }
+  .msh hubs-search { flex: 1; } .msh .hb-search { height: 48px; }
+  .msb { padding: var(--space-16); }
+  .msb .sp .im { width: 72px; height: 72px; }
+  .mres-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-16); }
+  .mres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+  .mres .pc .im { height: 160px; }
+  body.lock { overflow: hidden; }
+}
+@media (max-width: 767px) { .bar { padding: var(--space-16); } }
+@media (prefers-reduced-motion: reduce) { .cat::before { transform: none; } .mega { transition-property: opacity, visibility; } .mega .in.enter > *, .sdrop.enter > * > * { animation: none; } }
+
+/* 14 Footer — Figma "Footer" component (8117:19666): plain white panel with a top border, no photo band — also used on inner pages (profile, settings) */
+.ftr { position: relative; overflow: hidden; }
+.fsheet { background: var(--neutral-0); border-top: 1px solid var(--neutral-200); /* Figma: 1px Neutral/200 top border */ padding: var(--space-48); min-height: 580px; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-64); }
+.fgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-24); } /* Figma: 5 equal FILL columns */
+.fc { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.ffol, .fcon { gap: var(--space-12); }
+.fc h3 { color: var(--text-tertiary); }
+.fc nav { display: flex; flex-direction: column; gap: var(--space-8); }
+.fc nav a, .fc nav span { color: var(--text-primary); }
+.fc nav a { width: fit-content; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--duration-base) var(--ease-standard); }
+.fc nav a:hover { background-size: 100% 1px; }
+.soc { display: flex; gap: var(--space-8); } /* Figma desktop/tablet 8, mobile 12 */
+.soc a { width: 40px; height: 40px; border-radius: 50%; background: var(--neutral-200); display: grid; place-items: center; transition: background-color var(--duration-fast); }
+.soc a:hover { background: var(--neutral-300); }
+.soc img { width: 20px; height: 20px; }
+.fbtm { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-24); }
+.flogo { width: 170px; flex: none; overflow: hidden; } /* Figma 2026-12-19: smaller wordmark 170×96 (desktop + tablet); mobile stays full width */ .flogo img { display: block; width: 100%; height: auto; }
+.fbot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); color: var(--text-secondary); } /* Figma Legal: left-aligned block at the right end of the bottom row */
+.fbot nav { display: flex; align-items: center; gap: var(--space-8) var(--space-12); flex-wrap: wrap; justify-content: flex-start; }
+.fbot nav a + a::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--neutral-300); vertical-align: middle; margin-right: var(--space-12); } /* Figma dot separators */
+.fbot a:hover { color: var(--text-primary); }
+/* Short desktop screens (≤820px tall): tighter so most of the footer fits in one view */
+@media (min-width: 768px) and (max-height: 820px) { .fsheet { min-height: 0; } }
+/* Footer load-in (JS adds .fx only when motion is allowed, then .in on scroll into view) */
+/* Tablet 768–1199 — Figma Footer type=tablet: 4 link columns, logo | follow, legal row */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .fsheet { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-24); row-gap: var(--space-48); min-height: 0; padding: var(--space-32); }
+  .ftop, .fgrid, .fbtm { display: contents; }
+  .fc { grid-row: 1; } .ffol { grid-row: 2; grid-column: 4; justify-self: end; align-self: end; }
+  .flogo { grid-row: 2; grid-column: 1 / 3; width: 170px; max-width: none; }
+  .fbot { grid-row: 3; grid-column: 1 / -1; align-items: flex-start; }
+  .fbot nav { justify-content: flex-start; }
+}
+.ftr.fx .fsheet { opacity: 0; transform: translateY(var(--motion-section-distance)); transition: opacity var(--motion-section-duration) var(--ease-enter), transform var(--motion-section-duration) var(--ease-enter); }
+.ftr.fx .fc, .ftr.fx .fbot { opacity: 0; transform: translateY(var(--motion-content-distance)); transition: opacity var(--motion-content-duration) var(--ease-enter), transform var(--motion-content-duration) var(--ease-enter); }
+.ftr.fx .fc:nth-child(1) { transition-delay: 150ms; } .ftr.fx .fc:nth-child(2) { transition-delay: calc(150ms + var(--motion-stagger)); } .ftr.fx .fc:nth-child(3) { transition-delay: calc(150ms + 2 * var(--motion-stagger)); } .ftr.fx .fc:nth-child(4) { transition-delay: calc(150ms + 3 * var(--motion-stagger)); } .ftr.fx .fc:nth-child(5) { transition-delay: calc(150ms + 4 * var(--motion-stagger)); }
+.ftr.fx .flogo img { transform: translateY(100%); transition: transform var(--duration-slower) var(--ease-enter) 300ms; } /* logo rises into its box */
+.ftr.fx .fbot { transition-delay: 400ms; }
+.ftr.fx.in .fsheet, .ftr.fx.in .fc, .ftr.fx.in .fbot, .ftr.fx.in .flogo img { opacity: 1; transform: none; }
+
+@media (max-width: 767px) {
+  .marquee { height: 40px; gap: var(--space-8); }
+  .soc { gap: var(--space-12); }
+  .fsheet { padding: var(--space-32) var(--space-16); min-height: 0; gap: var(--space-32); }
+  .fc { gap: var(--space-12); } .fc nav { gap: var(--space-12); } /* 12 gaps for bigger tap rows */
+  .fc .hrs { display: block; } /* hours on their own line */
+  .fgrid { grid-template-columns: 1fr 1fr; column-gap: var(--space-16); row-gap: var(--space-32); } .ffol { order: 1; grid-column: 1 / -1; } /* socials after the link columns */
+  .fbtm { flex-direction: column; align-items: stretch; gap: var(--space-32); }
+  .flogo { width: 100%; max-width: none; }
+  .fbot { flex-direction: column-reverse; align-items: flex-start; }
+  .fbot nav { justify-content: flex-start; column-gap: var(--space-16); row-gap: var(--space-8); } .fbot nav a + a::before { display: none; }
+}
+
+/* Zarapkhana entry point — Figma "Zarapkhana / Menu Card" (Partner/Zarapkhana bg, charm thumb, label + title, arrow) */
+.zkc { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16) var(--space-12) var(--space-12); border-radius: var(--radius-xl); background: var(--partner-zarapkhana); color: var(--text-white); }
+.zkc .th { flex: none; width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--neutral-0); overflow: hidden; display: grid; place-items: center; }
+.zkc .th img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.8) translateY(-11%); } /* crop in on the charm disc (Figma thumb crop) */
+.zkc .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.zkc .lb { opacity: .8; }
+.zkc .hubs-icon, .zkc svg { flex: none; transition: transform var(--duration-fast) var(--ease-standard); }
+.zkc:hover svg { transform: translateX(2px); }
+.zkc:focus-visible { outline: 2px solid var(--neutral-900); outline-offset: 2px; }
+.mega .fan .fr { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-16); }
+.mega .fan .fr .fcards { flex: 1 1 auto; min-height: 0; }
+.mega .fan .zkc { align-self: flex-end; width: 400px; }
+.mbody .zkc { margin-top: var(--space-12); }
+
+/* Prototype cart count on the bag icon (Badge · bold) */
+.cartb { position: relative; display: inline-flex; }
+.cartb .cnt { position: absolute; top: 0; right: 0; transform: translate(25%, -15%); min-width: 20px; justify-content: center; padding: 0 var(--space-4); pointer-events: none; }
+.cartb .cnt[hidden] { display: none; }
+.cartb .cnt.pop { animation: cnt-pop 320ms var(--ease-spring, var(--ease-enter)); }
+@keyframes cnt-pop { 40% { transform: translate(25%, -15%) scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .cartb .cnt.pop { animation: none; } }
+
+/* Carousel Progress (Figma component) — shared: Hubs.carouselProgress() in site.js. Full-width track, thumb = visible share of the row,
+   moves with the scroll; drag the thumb or tap the track. 24px touch area, 6px bar. Mobile only. .on-dark: on dark sections (Neutral/700 track, white thumb) */
+.cprog { position: relative; height: 24px; touch-action: none; cursor: pointer; }
+.cprog::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 6px; border-radius: var(--radius-full); background: var(--neutral-200); }
+.cprog i { position: absolute; top: 9px; height: 6px; left: 0; border-radius: var(--radius-full); background: var(--neutral-900); width: var(--w, 30%); transform: translateX(var(--x, 0px)); }
+.cprog.drag i { cursor: grabbing; }
+.cprog.on-dark::before { background: var(--neutral-700); } .cprog.on-dark i { background: var(--neutral-0); }
+@media (min-width: 768px) { .cprog { display: none; } }

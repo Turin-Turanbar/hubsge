@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/zarapkhana", "destination": "/zarapkhana/", "permanent": false }
+  ]
+}

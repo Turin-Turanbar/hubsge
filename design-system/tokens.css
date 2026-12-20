@@ -1,0 +1,167 @@
+/* Hubs.ge design tokens — generated from the Figma file "Hubs.ge" (QRc8VxKos5vdFIu4j9YHOI).
+   Source of truth is Figma. Do not add values here that do not exist there.
+   Collections: --Primitive_Colors (Basic Grey only; the site has no dark mode), --Semantic_Colors, --Motion,
+   Radius + Spacing foundation pages, local text styles. */
+
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap");
+@import url("https://cdn.jsdelivr.net/npm/bpg-banner-quadrosquare@1.0.0/css/bpg-banner-quadrosquare.css");
+
+:root {
+  color-scheme: light;
+
+  /* ---- Primitive colors · mode "Basic Grey" ---- */
+  --neutral-transparent: #ffffff00;
+  --neutral-0-40: #ffffff4d;   /* Figma "Neutral/0 (40%)" — value is 30% alpha, see README flags */
+  --neutral-0-60: #ffffff99;
+  --overlay-scrim-60: #0d0d0d99; /* Overlay/Scrim 60% */
+  --overlay-scrim-0: #0d0d0d00;  /* Overlay/Scrim 0% */
+  --neutral-0: #ffffff;
+  --neutral-50: #fafafa;
+  --neutral-100: #f2f2f2;
+  --neutral-200: #e0e0e0;
+  --neutral-300: #c7c7c7;
+  --neutral-400: #a3a3a3;
+  --neutral-500: #7a7a7a;
+  --neutral-600: #5c5c5c;
+  --neutral-700: #404040;
+  --neutral-800: #262626;
+  --neutral-900: #0d0d0d;
+
+  /* ---- Brand ---- */
+  --brand-charcoal: #231f20; /* Figma "Brand/Charcoal" */
+  --brand-red: #ea3a3a;      /* Figma "Brand/Red" */
+
+  --system-additional-red: #e03438;
+  --error-bold: #d33939;
+  --error-subtle: #fee7e7;
+  --warning-bold: #d56d12;
+  --warning-subtle: #ffedd5;
+  --info-bold: #0e3dc3;
+  --info-subtle: #dbeafe;
+  --success-bold: #0e883b;
+  --success-subtle: #dcfce7;
+}
+
+
+:root {
+  /* ---- Semantic colors (alias primitives) ---- */
+  --text-primary: var(--neutral-900);
+  --text-secondary: var(--neutral-600);
+  --text-tertiary: var(--neutral-500);
+  --text-white: var(--neutral-0);
+
+  /* ---- Partner (Figma Partner/Zarapkhana — only on Zarapkhana collab surfaces) ---- */
+  --partner-zarapkhana: #006f8d;
+
+  /* ---- Font families ---- */
+  --font-heading: "BPG Banner QuadroSquare", "Noto Sans Georgian", sans-serif;
+  --font-body: "Noto Sans Georgian", sans-serif;
+
+  /* ---- Spacing (🔹 Spacing page) ---- */
+  --space-0: 0px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-36: 36px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-96: 96px;
+  --space-104: 104px;
+  --space-120: 120px;
+  --space-152: 152px;
+  --space-176: 176px;
+
+  /* ---- Radius (🔹 Radius page) ---- */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-xxl: 24px;
+  --radius-full: 9999px;
+
+  /* ---- Motion (--Motion collection) ---- */
+  --duration-instant: 100ms;
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 400ms;
+  --duration-slower: 600ms;
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(.22, 1, .36, 1);
+  --ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+
+  /* ---- Entrance motion: two types used everywhere (code-only, no Figma collection yet) ---- */
+  --motion-content-duration: 300ms;  /* content appearing: menus, tabs, search, panels, toasts */
+  --motion-content-distance: 8px;
+  --motion-section-duration: 400ms;  /* page sections revealed on scroll */
+  --motion-section-distance: 16px;
+  --motion-stagger: 60ms;            /* gap between items appearing one after another */
+  /* Reveal (Zarapkhana page first): elements appear with fade + rise + blur — user-approved tokens 2026-12-19 */
+  --motion-reveal-duration: 850ms;
+  --motion-reveal-distance: 24px;
+  --motion-reveal-blur: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-slower: 0ms;
+    --motion-content-duration: 0ms;
+    --motion-section-duration: 0ms;
+    --motion-content-distance: 0px;
+    --motion-section-distance: 0px;
+    --motion-reveal-duration: 0ms;
+    --motion-reveal-distance: 0px;
+    --motion-reveal-blur: 0px;
+  }
+}
+
+/* ---- Text styles (local Figma text styles) ---- */
+.t-h1          { font: 400 32px/1.4 var(--font-heading); }
+.t-h1-mobile   { font: 400 24px/1.4 var(--font-heading); }
+.t-h2          { font: 400 24px/1.4 var(--font-heading); }
+.t-h2-mobile   { font: 400 20px/1.4 var(--font-heading); }
+/* Zarapkhana — Figma Zarapkhana/* text styles (collab page /zarapkhana) */
+.t-zk-year          { font: 400 196px/1 var(--font-heading); text-transform: uppercase; } /* Figma Zarapkhana/Year 196 (was 240) */
+.t-zk-year-mobile   { font: 400 64px/1 var(--font-heading); text-transform: uppercase; } /* Figma Zarapkhana/Year Mobile 64 */
+.t-zk-hero          { font: 500 56px/1 var(--font-body); text-transform: uppercase; }
+.t-zk-hero-mobile   { font: 500 24px/1.1 var(--font-body); text-transform: uppercase; } /* 24: two lines on 360+ phones */
+.t-zk-title         { font: 500 40px/1.2 var(--font-body); text-transform: uppercase; }
+.t-zk-title-mobile  { font: 500 20px/1.2 var(--font-body); text-transform: uppercase; } /* Figma Zarapkhana/Title Mobile 20 (was 28) */
+.t-zk-statement        { font: 500 40px/1.4 var(--font-body); text-transform: uppercase; }
+.t-zk-statement-mobile { font: 500 20px/1.4 var(--font-body); text-transform: uppercase; }
+/* Uppercase styles: hubs.js converts the text (Georgian → Mtavruli, Latin → caps) and marks it data-caps; CSS uppercase would undo Mtavruli under lang="ka" */
+[data-caps] { text-transform: none; }
+.t-h3-medium   { font: 500 20px/1.4 var(--font-body); }
+.t-h3-semibold { font: 600 20px/1.4 var(--font-body); }
+.t-body-lg-bold     { font: 700 16px/1.5 var(--font-body); }
+.t-body-lg-semibold { font: 600 16px/1.5 var(--font-body); }
+.t-body-lg-medium   { font: 500 16px/1.5 var(--font-body); }
+.t-body-lg-regular  { font: 400 16px/1.5 var(--font-body); }
+.t-body-bold     { font: 700 14px/20px var(--font-body); }
+.t-body-semibold { font: 600 14px/20px var(--font-body); }
+.t-body-medium   { font: 500 14px/20px var(--font-body); }
+.t-body-regular  { font: 400 14px/20px var(--font-body); }
+.t-button-sm { font: 400 14px/16px var(--font-heading); letter-spacing: .5px; }
+.t-button-lg { font: 400 16px/1 var(--font-heading); letter-spacing: .5px; }
+.t-caption-bold     { font: 700 13px/1.5 var(--font-body); }
+.t-caption-semibold { font: 600 13px/1.5 var(--font-body); }
+.t-caption-medium   { font: 500 13px/1.5 var(--font-body); }
+.t-caption-regular  { font: 400 13px/1.5 var(--font-body); }
+.t-micro-bold     { font: 700 12px/1.4 var(--font-body); }
+.t-micro-semibold { font: 600 12px/1.4 var(--font-body); }
+.t-micro-medium   { font: 500 12px/1.4 var(--font-body); }
+.t-micro-regular  { font: 400 12px/1.4 var(--font-body); }

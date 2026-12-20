@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hubs.ge Design System</title>
+<meta name="claude:search" content="The Hubs.ge design system: every color, text style, spacing, radius and motion token from Figma, all 46 icons, and live working components such as buttons, inputs, product cards, tabs, toasts, switches, accordions and a quick view modal. A reusable kit for building Hubs.ge pages with animations.">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="hubs.css">
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:var(--space-24)}
+  body{margin:0;overflow-x:clip;background:var(--neutral-0);color:var(--text-primary);font:400 14px/20px var(--font-body)}
+  .shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+  aside{position:sticky;top:0;height:100vh;overflow:auto;padding:var(--space-24) var(--space-16);border-right:1px solid var(--neutral-200);background:var(--neutral-50)}
+  aside .brand{display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-12) var(--space-24)}
+  aside h4{margin:var(--space-24) var(--space-12) var(--space-8);font:600 12px/1.4 var(--font-body);color:var(--text-tertiary)}
+  aside a{display:block;padding:6px var(--space-12);border-radius:var(--radius-md);color:var(--text-secondary);text-decoration:none;font:500 13px/1.5 var(--font-body);transition:background-color var(--duration-fast),color var(--duration-fast)}
+  aside a:hover{background:var(--neutral-100);color:var(--text-primary)}
+  aside a.on{background:var(--neutral-100);color:var(--text-primary)}
+  main{padding:var(--space-48) var(--space-64) var(--space-120);max-width:1280px}
+  .hero{padding-bottom:var(--space-48);border-bottom:1px solid var(--neutral-200)}
+  .hero p{max-width:640px;margin:var(--space-12) 0 0;color:var(--text-secondary)}
+  .hero .meta{display:flex;gap:var(--space-8);margin-top:var(--space-20);flex-wrap:wrap}
+  section.ds{padding:var(--space-64) 0 0}
+  section.ds>header{display:flex;flex-direction:column;gap:var(--space-4);margin-bottom:var(--space-24)}
+  section.ds>header p{margin:0;color:var(--text-secondary);max-width:720px}
+  .card{border:1px solid var(--neutral-200);border-radius:var(--radius-xl);overflow:hidden;margin-bottom:var(--space-16)}
+  .stage{padding:var(--space-32);display:flex;flex-wrap:wrap;gap:var(--space-16);align-items:center;background:var(--neutral-0)}
+  .stage.col{flex-direction:column;align-items:stretch}
+  .stage.grey{background:var(--neutral-50)}
+  .card .lbl{display:flex;justify-content:space-between;align-items:center;gap:var(--space-16);padding:var(--space-12) var(--space-16);border-top:1px solid var(--neutral-200);background:var(--neutral-50)}
+  .card .lbl span{font:600 13px/1.5 var(--font-body)}
+  code,pre{font:400 12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+  .card pre{margin:0;padding:var(--space-16);border-top:1px solid var(--neutral-200);background:var(--neutral-50);color:var(--text-secondary);overflow:auto;white-space:pre-wrap}
+  .grid{display:grid;gap:var(--space-16)}
+  .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-12)}
+  .sw div{border:1px solid var(--neutral-200);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:transform var(--duration-base) var(--ease-enter)}
+  .sw div:hover{transform:translateY(-2px)}
+  .sw i{display:block;height:64px;border-bottom:1px solid var(--neutral-200)}
+  .sw b{display:block;padding:var(--space-8) var(--space-12) 0;font:600 12px/1.4 var(--font-body)}
+  .sw small{display:block;padding:0 var(--space-12) var(--space-8);font:400 12px/1.4 ui-monospace,monospace;color:var(--text-tertiary)}
+  .chk{background-image:linear-gradient(45deg,var(--neutral-200) 25%,transparent 25%,transparent 75%,var(--neutral-200) 75%),linear-gradient(45deg,var(--neutral-200) 25%,transparent 25%,transparent 75%,var(--neutral-200) 75%);background-size:12px 12px;background-position:0 0,6px 6px}
+  .ty{display:grid;grid-template-columns:220px 1fr;gap:var(--space-16);align-items:baseline;padding:var(--space-12) 0;border-bottom:1px solid var(--neutral-100)}
+  .ty small{font:400 12px/1.4 ui-monospace,monospace;color:var(--text-tertiary)}
+  .sp{display:grid;grid-template-columns:120px 60px 1fr;gap:var(--space-16);align-items:center;padding:6px 0}
+  .sp i{display:block;height:12px;background:var(--neutral-800);border-radius:var(--radius-sm);transition:width var(--duration-slower) var(--ease-enter)}
+  .rd{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--space-16)}
+  .rd div{display:flex;flex-direction:column;gap:var(--space-8);align-items:center;font:400 12px/1.4 ui-monospace,monospace;color:var(--text-tertiary)}
+  .rd i{width:72px;height:72px;background:var(--neutral-100);border:1px solid var(--neutral-300)}
+  .mo{display:grid;grid-template-columns:200px 80px 1fr;gap:var(--space-16);align-items:center;padding:var(--space-8) 0}
+  .mo .track{height:32px;border-radius:var(--radius-full);background:var(--neutral-100);position:relative}
+  .mo .dot{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:var(--radius-full);background:var(--neutral-900)}
+  .mo .track.go .dot{left:calc(100% - 28px)}
+  .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--space-8)}
+  .icons button{display:flex;flex-direction:column;align-items:center;gap:var(--space-8);padding:var(--space-16) var(--space-8);border:1px solid var(--neutral-200);border-radius:var(--radius-lg);background:var(--neutral-0);color:var(--text-primary);cursor:pointer;font:400 11px/1.3 ui-monospace,monospace;transition:background-color var(--duration-fast),transform var(--duration-base) var(--ease-spring)}
+  .icons button:hover{background:var(--neutral-50);transform:translateY(-2px)}
+  .icons button span{color:var(--text-tertiary);word-break:break-all;text-align:center}
+  table.flags{width:100%;border-collapse:collapse;font:400 13px/1.5 var(--font-body)}
+  table.flags th,table.flags td{text-align:left;padding:var(--space-12);border-bottom:1px solid var(--neutral-200);vertical-align:top}
+  table.flags th{font-weight:600;color:var(--text-tertiary);font-size:12px}
+  .cards4{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--space-16);width:100%}
+  .row{display:flex;gap:var(--space-16);flex-wrap:wrap;align-items:center}
+  .w320{width:320px;max-width:100%}
+  .w414{width:414px;max-width:100%}
+  .w525{width:525px;max-width:100%}
+  @media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}aside{display:none}main{padding:var(--space-24) var(--space-16) var(--space-80)}.ty{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand"><span class="t-h2">Hubs.ge</span></div>
+  <h4>Foundations</h4>
+  <a href="#colors">Colors</a><a href="#type">Typography</a><a href="#spacing">Spacing</a><a href="#radius">Radius</a><a href="#motion">Motion</a><a href="#icons">Icons</a>
+  <h4>Components · LVL 1</h4>
+  <a href="#quick-view">Quick view modal</a><a href="#accordion">Accordion</a><a href="#badges">Badges</a><a href="#buttons">Buttons</a><a href="#breadcrumbs">Breadcrumbs</a><a href="#checkbox">Checkbox &amp; radio</a><a href="#choicebox">Choicebox</a><a href="#chip">Chip</a><a href="#input">Input</a><a href="#product-card">Product card</a><a href="#tabs">Tabs</a><a href="#toast">Toast</a><a href="#selection-chip">Selection chip</a><a href="#segment">Segment control</a><a href="#switch">Switch</a>
+  <h4>Sections · LVL 2</h4>
+  <a href="#shop-by-sport">Shop by Sport</a><a href="#sport-banner">Sport Banner</a><a href="#site-map">Site map</a>
+  <h4>Reference</h4>
+  <a href="#usage">Using the kit</a><a href="#flags">Not tokenised in Figma</a>
+</aside>
+
+<main>
+  <div class="hero">
+    <span class="t-micro-semibold" style="color:var(--text-tertiary)">DESIGN SYSTEM · v1.1</span>
+    <h1 class="t-h1" style="margin:var(--space-8) 0 0">Hubs.ge</h1>
+    <p class="t-body-lg-regular">Tokens, icons and working components taken from the Hubs.ge Figma library. Every value here comes from a Figma variable, text style or foundation page; anything Figma hard-codes is listed under <a href="#flags" style="color:inherit">Not tokenised in Figma</a>.</p>
+    <div class="meta"><hubs-badge type="bold">tokens.css</hubs-badge><hubs-badge type="subtle">hubs.css</hubs-badge><hubs-badge type="subtle">icons.js</hubs-badge><hubs-badge type="subtle">hubs.js</hubs-badge></div>
+  </div>
+
+  <!-- ============ FOUNDATIONS ============ -->
+  <section class="ds" id="colors">
+    <header><h2 class="t-h2">Colors</h2><p>Primitives from <code>--Primitive_Colors</code> (mode Basic Grey; the site has no dark mode) and semantic text colors from <code>--Semantic_Colors</code>. Click a swatch to copy its CSS variable.</p></header>
+    <h3 class="t-body-lg-semibold">Neutral</h3><div class="sw" id="sw-neutral" style="margin:var(--space-12) 0 var(--space-32)"></div>
+    <h3 class="t-body-lg-semibold">System</h3><div class="sw" id="sw-system" style="margin:var(--space-12) 0 var(--space-32)"></div>
+    <h3 class="t-body-lg-semibold">Text and icons (semantic)</h3><div class="sw" id="sw-text" style="margin-top:var(--space-12)"></div>
+  </section>
+
+  <section class="ds" id="type">
+    <header><h2 class="t-h2">Typography</h2><p>BPG Banner QuadroSquare for headings and buttons, Noto Sans Georgian for everything else. Use the <code>.t-*</code> classes; never set a font size by hand.</p></header>
+    <div id="type-list"></div>
+  </section>
+
+  <section class="ds" id="spacing">
+    <header><h2 class="t-h2">Spacing</h2><p>From the 🔹 Spacing page. Use <code>var(--space-N)</code> for padding, gaps and margins.</p></header>
+    <div id="space-list"></div>
+  </section>
+
+  <section class="ds" id="radius">
+    <header><h2 class="t-h2">Radius</h2><p>From the 🔹 Radius page. Inputs and choiceboxes use <code>lg</code>, cards <code>xl</code>, tabs <code>md</code>, chips <code>--radius</code>, buttons and badges <code>full</code>.</p></header>
+    <div class="rd" id="radius-list"></div>
+  </section>
+
+  <section class="ds" id="motion">
+    <header><h2 class="t-h2">Motion</h2><p>The <code>--Motion</code> collection in Figma. Exits use about 75% of the enter duration. With reduced motion turned on, every duration becomes 0. Press play to compare.</p></header>
+    <div class="card"><div class="stage col" id="motion-list"></div><div class="lbl"><span>Durations × easing/enter</span><hubs-button variant="secondary" size="sm" icon="play" id="play">Play</hubs-button></div></div>
+    <div class="card"><div class="stage col" id="ease-list"></div><div class="lbl"><span>Easings × duration/slower</span><hubs-button variant="secondary" size="sm" icon="play" id="play2">Play</hubs-button></div></div>
+    <div class="card"><div class="stage" data-reveal-stagger="80" id="reveal-demo"></div><div class="lbl"><span>Scroll reveal: <code>data-reveal</code> · <code>data-reveal-stagger="80"</code></span><hubs-button variant="secondary" size="sm" icon="return" id="replay">Replay</hubs-button></div></div>
+  </section>
+
+  <section class="ds" id="icons">
+    <header><h2 class="t-h2">Icons</h2><p>All 46 icons from the 🔹 Icons page plus the glyphs components use. 24×24 line icons, stroke 1.5, drawn in <code>currentColor</code>. Click to copy the tag.</p></header>
+    <div class="icons" id="icon-grid"></div>
+  </section>
+
+  <!-- ============ COMPONENTS ============ -->
+  <section class="ds" id="quick-view">
+    <header><h2 class="t-h2">Quick view modal</h2><p>Opens from a product card. On desktop it scales in; below 768px it slides up as a sheet with a sticky action bar. Thumbnails cross-fade the main image; Escape, the close button or the backdrop close it, and focus stays inside while open.</p></header>
+    <div class="card"><div class="stage"><hubs-button id="qv-open" icon="expand">სწრაფი ნახვა</hubs-button><hubs-button variant="secondary" id="qv-open2">Without discount</hubs-button></div>
+    <pre>Hubs.quickView({ category, name, sku, price, oldPrice, images: [...], sizes: [{label, disabled}], colors: [...], onAdd })</pre></div>
+  </section>
+
+  <section class="ds" id="accordion">
+    <header><h2 class="t-h2">Accordion</h2><p>Height animates with <code>duration/slow</code>; plus rotates into minus. Give several the same <code>name</code> so only one stays open.</p></header>
+    <div class="card"><div class="stage col"><div style="max-width:560px">
+      <hubs-accordion name="faq" headline="როგორ მოვძებნო ახლომდებარე დარბაზი?" open>შეიყვანეთ თქვენი მისამართი რუკაზე და ნახავთ ყველა ახლომდებარე მაღაზიას.</hubs-accordion>
+      <hubs-accordion name="faq" headline="რამდენ ხანში მოვა შეკვეთა?">თბილისში 24 საათში, რეგიონებში 2–3 სამუშაო დღეში.</hubs-accordion>
+      <hubs-accordion name="faq" headline="შემიძლია პროდუქტის დაბრუნება?">დიახ, 14 დღის განმავლობაში ორიგინალ შეფუთვაში.</hubs-accordion>
+    </div></div><pre>&lt;hubs-accordion name="faq" headline="Question" open&gt;Answer…&lt;/hubs-accordion&gt;</pre></div>
+  </section>
+
+  <section class="ds" id="badges">
+    <header><h2 class="t-h2">Badges</h2><p>Status badges use the System subtle/bold pairs. Promo badges are a circle that opens on hover to show the label.</p></header>
+    <div class="card"><div class="stage"><hubs-badge type="positive">მიწოდებულია</hubs-badge><hubs-badge type="negative">გაუქმებულია</hubs-badge><hubs-badge type="pending">მუშავდება</hubs-badge><hubs-badge type="bold">ახალი</hubs-badge><hubs-badge type="subtle">სტატუსი</hubs-badge></div>
+    <pre>&lt;hubs-badge type="positive|negative|pending|bold|subtle"&gt;სტატუსი&lt;/hubs-badge&gt;</pre></div>
+    <div class="card"><div class="stage"><hubs-promo-badge type="recommends"></hubs-promo-badge><hubs-promo-badge type="popular"></hubs-promo-badge><hubs-promo-badge type="recommends" open></hubs-promo-badge><hubs-promo-badge type="popular" open></hubs-promo-badge></div>
+    <pre>&lt;hubs-promo-badge type="recommends|popular" [open]&gt;&lt;/hubs-promo-badge&gt;</pre></div>
+  </section>
+
+  <section class="ds" id="buttons">
+    <header><h2 class="t-h2">Buttons</h2><p>Primary, Secondary, Destructive (large 48 / small 36), icon buttons, link buttons and the counter. Hover is a colour step (<code>duration/fast</code>); press scales to 97%.</p></header>
+    <div class="card"><div class="stage">
+      <hubs-button>დაჯავშნე</hubs-button><hubs-button icon="plus">დაჯავშნე</hubs-button><hubs-button disabled>დაჯავშნე</hubs-button>
+      <hubs-button variant="secondary">დაჯავშნე</hubs-button><hubs-button variant="secondary" icon="plus">დაჯავშნე</hubs-button><hubs-button variant="secondary" disabled>დაჯავშნე</hubs-button>
+      <hubs-button variant="destructive">წაშლა</hubs-button><hubs-button variant="destructive" icon="trash">წაშლა</hubs-button><hubs-button variant="destructive" disabled>წაშლა</hubs-button>
+    </div><div class="stage" style="border-top:1px solid var(--neutral-100)">
+      <hubs-button size="sm">დაჯავშნე</hubs-button><hubs-button size="sm" icon="plus">დაჯავშნე</hubs-button><hubs-button size="sm" variant="secondary">დაჯავშნე</hubs-button><hubs-button size="sm" variant="destructive">წაშლა</hubs-button>
+    </div><pre>&lt;hubs-button variant="primary|secondary|destructive" size="lg|sm" icon="plus" [disabled] [full] [href]&gt;Label&lt;/hubs-button&gt;</pre></div>
+    <div class="card"><div class="stage">
+      <hubs-icon-button variant="primary" size="lg" icon="chevron-left"></hubs-icon-button><hubs-icon-button variant="primary" icon="chevron-left"></hubs-icon-button><hubs-icon-button variant="primary" icon="chevron-left" disabled></hubs-icon-button>
+      <hubs-icon-button size="lg" icon="chevron-right"></hubs-icon-button><hubs-icon-button icon="chevron-right"></hubs-icon-button><hubs-icon-button size="sm" icon="chevron-right"></hubs-icon-button><hubs-icon-button icon="chevron-right" disabled></hubs-icon-button>
+      <hubs-icon-button variant="tertiary" icon="heart"></hubs-icon-button><hubs-icon-button variant="tertiary" size="lg" icon="shopping-bag"></hubs-icon-button>
+      <hubs-icon-button variant="destructive" icon="trash"></hubs-icon-button><hubs-icon-button variant="destructive" icon="trash" disabled></hubs-icon-button>
+    </div><pre>&lt;hubs-icon-button variant="primary|secondary|tertiary|destructive" size="sm|md|lg" icon="heart" label="რჩეულები"&gt;&lt;/hubs-icon-button&gt;</pre></div>
+    <div class="card"><div class="stage">
+      <hubs-link>Text Button</hubs-link><hubs-link icon="plus">Text Button</hubs-link><hubs-link icon="arrow-right" icon-position="suffix">Text Button</hubs-link>
+      <hubs-link variant="secondary">Text Button</hubs-link><hubs-link variant="destructive" icon="trash">Text Button</hubs-link><hubs-link disabled>Text Button</hubs-link>
+      <hubs-link icon="copy"></hubs-link>
+      <hubs-counter value="1"></hubs-counter><hubs-counter value="13" max="13"></hubs-counter>
+    </div><pre>&lt;hubs-link variant="secondary|destructive" icon="plus" icon-position="suffix"&gt;Text&lt;/hubs-link&gt;
+&lt;hubs-counter value="1" min="1" max="10"&gt;&lt;/hubs-counter&gt;   → change {value}</pre></div>
+  </section>
+
+  <section class="ds" id="breadcrumbs">
+    <header><h2 class="t-h2">Breadcrumbs</h2><p>Caption/Medium, tertiary links, the current page in primary.</p></header>
+    <div class="card"><div class="stage col">
+      <hubs-breadcrumbs><a href="#">მთავარი</a><a>ფეხბურთი</a></hubs-breadcrumbs>
+      <hubs-breadcrumbs><a href="#">მთავარი</a><a href="#">ფეხბურთი</a><a href="#">ბუცები</a><a>Nike Phantom 6</a></hubs-breadcrumbs>
+    </div><pre>&lt;hubs-breadcrumbs&gt;&lt;a href="/"&gt;მთავარი&lt;/a&gt;&lt;a&gt;ფეხბურთი&lt;/a&gt;&lt;/hubs-breadcrumbs&gt;</pre></div>
+  </section>
+
+  <section class="ds" id="checkbox">
+    <header><h2 class="t-h2">Checkbox &amp; radio</h2><p>16px controls with a spring tick. The label turns primary when checked.</p></header>
+    <div class="card"><div class="stage">
+      <hubs-checkbox>Nike</hubs-checkbox><hubs-checkbox checked>adidas</hubs-checkbox><hubs-checkbox disabled>PUMA</hubs-checkbox><hubs-checkbox disabled checked>Macron</hubs-checkbox>
+    </div><div class="stage" style="border-top:1px solid var(--neutral-100)">
+      <hubs-radio name="r1" checked>FG</hubs-radio><hubs-radio name="r1">AG</hubs-radio><hubs-radio name="r1">TF</hubs-radio><hubs-radio disabled>IC</hubs-radio><hubs-radio disabled checked>MG</hubs-radio>
+    </div><pre>&lt;hubs-checkbox [checked] [disabled]&gt;Filter&lt;/hubs-checkbox&gt;
+&lt;hubs-radio name="group" value="fg" [checked]&gt;FG&lt;/hubs-radio&gt;   → change {checked, value}</pre></div>
+  </section>
+
+  <section class="ds" id="choicebox">
+    <header><h2 class="t-h2">Choicebox</h2><p>Selecting it reveals its slot content with a height animation. <code>type="single"</code> uses a radio, so one per <code>name</code>.</p></header>
+    <div class="card"><div class="stage col grey"><div class="grid w414">
+      <hubs-choicebox type="single" name="ship" headline="სტანდარტული მიწოდება" price="უფასო" selected><p class="t-caption-regular" style="margin:0;color:var(--text-secondary)">თბილისში 24 საათში, რეგიონებში 2–3 სამუშაო დღეში.</p></hubs-choicebox>
+      <hubs-choicebox type="single" name="ship" headline="ექსპრეს მიწოდება" price="+ 10 ₾"><p class="t-caption-regular" style="margin:0;color:var(--text-secondary)">იმავე დღეს, თუ შეკვეთა 14:00-მდე გაკეთდა.</p></hubs-choicebox>
+      <hubs-choicebox headline="საჩუქრის შეფუთვა" price="+ 5 ₾"><hubs-input label="მისალოცი ტექსტი"></hubs-input></hubs-choicebox>
+    </div></div><pre>&lt;hubs-choicebox type="multi|single" name="ship" headline="Headline" price="+ 50 ₾" [selected]&gt;slot&lt;/hubs-choicebox&gt;</pre></div>
+  </section>
+
+  <section class="ds" id="chip">
+    <header><h2 class="t-h2">Chip</h2><p>Light Tab and Image Tab, used for sizes and colours. Wrap them in <code>&lt;hubs-chip-group&gt;</code> for single select (or <code>select="multi"</code>).</p></header>
+    <div class="card"><div class="stage col">
+      <hubs-chip-group><hubs-chip active>40.5</hubs-chip><hubs-chip>41</hubs-chip><hubs-chip>42</hubs-chip><hubs-chip>43</hubs-chip><hubs-chip>44</hubs-chip><hubs-chip disabled>47</hubs-chip></hubs-chip-group>
+      <hubs-chip-group><hubs-chip image="img/shoe.webp" label="White" active></hubs-chip><hubs-chip image="img/product.webp" label="Red"></hubs-chip><hubs-chip image="img/shoe.webp" label="Sold out" disabled></hubs-chip></hubs-chip-group>
+    </div><pre>&lt;hubs-chip-group [select="multi"]&gt;&lt;hubs-chip active&gt;40.5&lt;/hubs-chip&gt;…&lt;/hubs-chip-group&gt;
+&lt;hubs-chip image="url" label="White"&gt;&lt;/hubs-chip&gt;</pre></div>
+  </section>
+
+  <section class="ds" id="input">
+    <header><h2 class="t-h2">Input</h2><p>The label floats up on focus or when filled. Includes text, password (show/hide), date, phone, select with menu, search, promocode and the verification code (auto-advance, paste, shake on error).</p></header>
+    <div class="card"><div class="stage" style="align-items:flex-start">
+      <hubs-input class="w320" label="სახელი"></hubs-input>
+      <hubs-input class="w320" label="ელ-ფოსტა" value="nika@hubs.ge"></hubs-input>
+      <hubs-input class="w320" label="ელ-ფოსტა" value="nika@hubs" error="ელ-ფოსტა არასწორია"></hubs-input>
+      <hubs-input class="w320" label="პაროლი" type="password" value="secret123"></hubs-input>
+      <hubs-input class="w320" label="დაბადების თარიღი" type="date"></hubs-input>
+      <hubs-input class="w320" label="ტელეფონის ნომერი" type="tel"></hubs-input>
+      <hubs-input class="w320" label="სახელი" value="ნიკა" disabled></hubs-input>
+      <hubs-select class="w320" label="ქალაქი"><option>თბილისი</option><option>ბათუმი</option><option>ქუთაისი</option><option disabled>რუსთავი</option></hubs-select>
+    </div><pre>&lt;hubs-input label="Label" type="text|password|date|tel|email" value="" error="Message" [disabled]&gt;&lt;/hubs-input&gt;
+&lt;hubs-select label="ქალაქი" value=""&gt;&lt;option&gt;თბილისი&lt;/option&gt;…&lt;/hubs-select&gt;   → change {value}</pre></div>
+    <div class="card"><div class="stage" style="align-items:flex-start">
+      <hubs-search class="w320" placeholder="მოძებნეთ სასურველი პროდუქტი"></hubs-search>
+      <hubs-promocode class="w414" id="promo"></hubs-promocode>
+      <div class="w414"><hubs-otp id="otp"></hubs-otp><p class="t-micro-regular" style="color:var(--text-tertiary);margin:var(--space-8) 0 0">Try 1234 (correct) or any other code.</p></div>
+    </div><pre>&lt;hubs-search placeholder="…"&gt;&lt;/hubs-search&gt;
+&lt;hubs-promocode label="პრომოკოდი" button="შეყვანა"&gt;&lt;/hubs-promocode&gt;   → apply {code}
+&lt;hubs-otp length="4" state="error|positive"&gt;&lt;/hubs-otp&gt;   → complete {code}</pre></div>
+  </section>
+
+  <section class="ds" id="product-card">
+    <header><h2 class="t-h2">Product card</h2><p>Fluid width between 224px and 480px. The discount badge and the sale price appear when <code>old-price</code> is higher than <code>price</code>. The mobile variant adds wishlist and cart buttons. The image zooms gently on hover.</p></header>
+    <div class="card"><div class="stage grey"><div class="cards4">
+      <hubs-product-card name="FFF M NK DF JSY SS STAD HM" price="306.75" old-price="409" image="img/product.webp"></hubs-product-card>
+      <hubs-product-card name="სარბენი ფეხსაცმელი - Nike Journey Run" price="479" image="img/shoe.webp"></hubs-product-card>
+      <hubs-product-card name="მამაკაცის მაისური - Nike Primary Dri-FIT" price="186.75" old-price="249" image="img/product.webp" device="mobile"></hubs-product-card>
+      <hubs-product-card name="საბავშვო ბუცი - Nike Phantom 6 Academy FG" price="255" image="img/shoe.webp" device="mobile"></hubs-product-card>
+    </div></div><pre>&lt;hubs-product-card name="…" price="306.75" old-price="409" image="…" href="…" device="desktop|mobile"&gt;&lt;/hubs-product-card&gt;   → wish, cart</pre></div>
+  </section>
+
+  <section class="ds" id="tabs">
+    <header><h2 class="t-h2">Tabs</h2><p>Pill tabs with arrow-key navigation; linked panels fade up. Side tabs are used in the profile menu.</p></header>
+    <div class="card"><div class="stage col">
+      <hubs-tabs><hubs-tab value="new" panel="p-new">ახალი</hubs-tab><hubs-tab value="pop" panel="p-pop">პოპულარული</hubs-tab><hubs-tab value="rec" panel="p-rec">Hubs გირჩევთ</hubs-tab></hubs-tabs>
+      <div id="p-new" class="t-body-regular" style="color:var(--text-secondary)">ახალი სეზონის პროდუქცია.</div><div id="p-pop" class="t-body-regular" style="color:var(--text-secondary)">ყველაზე გაყიდვადი მოდელები.</div><div id="p-rec" class="t-body-regular" style="color:var(--text-secondary)">ჩვენი გუნდის რჩევები.</div>
+    </div><pre>&lt;hubs-tabs value="new"&gt;&lt;hubs-tab value="new" panel="panel-id"&gt;ახალი&lt;/hubs-tab&gt;…&lt;/hubs-tabs&gt;   → change {value}</pre></div>
+    <div class="card"><div class="stage col"><div style="width:266px" id="side">
+      <hubs-side-tab icon="user" current>პროფილი</hubs-side-tab><hubs-side-tab icon="package">შეკვეთები</hubs-side-tab><hubs-side-tab icon="heart">რჩეულები</hubs-side-tab><hubs-side-tab icon="map-pin">მისამართები</hubs-side-tab><hubs-side-tab icon="log-out" destructive>გასვლა</hubs-side-tab>
+    </div></div><pre>&lt;hubs-side-tab icon="user" [current] [destructive] [href]&gt;პროფილი&lt;/hubs-side-tab&gt;</pre></div>
+  </section>
+
+  <section class="ds" id="toast">
+    <header><h2 class="t-h2">Toast</h2><p>Slides up from the bottom, stacks, pauses while hovered and leaves after 4 seconds.</p></header>
+    <div class="card"><div class="stage col">
+      <hubs-toast class="w525" type="success" title="შეტყობინების სათაური" description="მოკლე დამხმარე ტექსტი."></hubs-toast>
+      <hubs-toast class="w525" type="error" title="შეტყობინების სათაური" description="მოკლე დამხმარე ტექსტი."></hubs-toast>
+      <hubs-toast class="w525" type="warning" title="შეტყობინების სათაური"></hubs-toast>
+      <div class="row"><hubs-button size="sm" id="t1">Success</hubs-button><hubs-button size="sm" variant="secondary" id="t2">Error</hubs-button><hubs-button size="sm" variant="secondary" id="t3">Warning</hubs-button></div>
+    </div><pre>Hubs.toast({ type: 'success|error|warning', title, description, duration: 4000 })</pre></div>
+  </section>
+
+  <section class="ds" id="selection-chip">
+    <header><h2 class="t-h2">Selection chip</h2><p>Used for saved addresses and payment methods. Optional edit link and radio; without a label it shows its own slot content.</p></header>
+    <div class="card"><div class="stage col grey"><div class="grid" style="max-width:517px">
+      <hubs-selection-chip name="addr" label="სახლი" description="თბილისი, ჭავჭავაძის გამზ. 12" edit checked></hubs-selection-chip>
+      <hubs-selection-chip name="addr" label="ოფისი" description="თბილისი, რუსთაველის გამზ. 3" edit></hubs-selection-chip>
+      <hubs-selection-chip name="addr"><div class="row" style="gap:var(--space-12)"><hubs-icon name="truck"></hubs-icon><span class="t-body-semibold">კურიერთან გადახდა</span></div></hubs-selection-chip>
+    </div></div><pre>&lt;hubs-selection-chip name="addr" label="სახლი" description="…" edit [checked] [no-radio]&gt;&lt;/hubs-selection-chip&gt;   → change, edit</pre></div>
+  </section>
+
+  <section class="ds" id="segment">
+    <header><h2 class="t-h2">Segment control</h2><p>The white thumb slides between options with <code>easing/enter</code>.</p></header>
+    <div class="card"><div class="stage col"><hubs-segment style="width:355px;max-width:100%" options="ფიზიკური პირი|იურიდიული პირი"></hubs-segment><hubs-segment style="width:480px;max-width:100%" options="ყველა|ფეხსაცმელი|ტანსაცმელი"></hubs-segment></div>
+    <pre>&lt;hubs-segment options="ფიზიკური პირი|იურიდიული პირი" value="…"&gt;&lt;/hubs-segment&gt;   → change {value}</pre></div>
+  </section>
+
+  <section class="ds" id="switch">
+    <header><h2 class="t-h2">Switch</h2><p>The knob springs across and stretches while pressed.</p></header>
+    <div class="card"><div class="stage"><hubs-switch label="შეტყობინებები"></hubs-switch><hubs-switch checked label="სიახლეები"></hubs-switch><hubs-switch disabled label="off"></hubs-switch><hubs-switch disabled checked label="on"></hubs-switch></div>
+    <pre>&lt;hubs-switch label="aria label" [checked] [disabled]&gt;&lt;/hubs-switch&gt;   → change {checked}</pre></div>
+  </section>
+
+  <!-- ============ SECTIONS · LVL 2 ============ -->
+  <section class="ds" id="shop-by-sport">
+    <header><h2 class="t-h2">Shop by Sport</h2><p>Figma <code>Shop by Sport</code> + <code>Sport Row</code>. Hover a row: it darkens, the arrow slides in and the preview cross-fades (<code>duration/slow</code>). The preview is sticky and never taller than the window, so the whole image stays in view while you scroll. Below 768px it becomes rows with thumbnails.</p></header>
+    <div class="card"><div class="stage" style="display:block">
+      <hubs-sport-list>
+        <a href="#" count="1,240" image="img/sections/sport-football.webp">ფეხბურთი</a>
+        <a href="#" count="386" image="img/sections/sport-padel.webp">პადელი</a>
+        <a href="#" count="912" image="img/sections/sport-running.webp">სირბილი</a>
+        <a href="#" count="1,034" image="img/sections/sport-lifestyle.webp">ცხოვრების სტილი</a>
+      </hubs-sport-list></div>
+    <pre>&lt;hubs-sport-list [active="0"]&gt;&lt;a href count="1,240" image="…"&gt;ფეხბურთი&lt;/a&gt;…&lt;/hubs-sport-list&gt;   → change {index, label}</pre></div>
+  </section>
+
+  <section class="ds" id="sport-banner">
+    <header><h2 class="t-h2">Sport Banner</h2><p>Figma <code>Sport Banner</code> (was "Video placeholder"). Image for now, the media zooms to 106% on hover (<code>duration/slower</code>, <code>easing/enter</code>). 3:2 on desktop, 4:5 with a full-width button on mobile.</p></header>
+    <div class="card"><div class="stage" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))">
+      <hubs-sport-banner eyebrow="ფეხბურთი" title="ბუცები ახალი სეზონისთვის" image="img/sections/banner-football.webp" href="#"></hubs-sport-banner>
+      <hubs-sport-banner eyebrow="სირბილი" title="სარბენი ფეხსაცმელი ყოველდღიური კილომეტრებისთვის" image="img/sections/banner-running.webp" href="#"></hubs-sport-banner>
+      <hubs-sport-banner eyebrow="ფასდაკლება" title="სეზონის ფასდაკლება — 30%-მდე" image="img/sections/banner-sale.webp" href="#"></hubs-sport-banner>
+      <hubs-sport-banner eyebrow="აუთლეტი" title="წინა სეზონის მოდელები 50%-მდე" image="img/sections/banner-outlet.webp" href="#"></hubs-sport-banner>
+    </div>
+    <pre>&lt;hubs-sport-banner eyebrow="ფეხბურთი" title="…" image="…" href="…" [button="ყიდვა"]&gt;&lt;/hubs-sport-banner&gt;</pre></div>
+  </section>
+
+  <section class="ds" id="site-map">
+    <header><h2 class="t-h2">Site Map (mobile)</h2><p>Figma <code>Site Map / Mobile</code>: the footer navigation built from the Accordion. One group open at a time.</p></header>
+    <div class="card"><div class="stage" style="display:block;max-width:402px">
+      <hubs-accordion name="sitemap" headline="ფეხბურთი" open><nav class="hb-sitemap"><a href="#">ბუცი</a><a href="#">შიპოვკა</a><a href="#">ეკიპირება</a><a href="#">აქსესუარები</a></nav></hubs-accordion>
+      <hubs-accordion name="sitemap" headline="ფან-შოპი"><nav class="hb-sitemap"><a href="#">ნაკრებები</a><a href="#">გუნდები</a></nav></hubs-accordion>
+      <hubs-accordion name="sitemap" headline="ცხოვრების სტილი"><nav class="hb-sitemap"><a href="#">კაცი</a><a href="#">ქალი</a></nav></hubs-accordion>
+      <hubs-accordion name="sitemap" headline="პადელი / ჩოგბურთი"><nav class="hb-sitemap"><a href="#">კაცი</a><a href="#">ქალი</a></nav></hubs-accordion>
+      <hubs-accordion name="sitemap" headline="სირბილი / ვარჯიში"><nav class="hb-sitemap"><a href="#">კაცი</a><a href="#">ქალი</a></nav></hubs-accordion>
+      <hubs-accordion name="sitemap" headline="აუთლეტი"><nav class="hb-sitemap"><a href="#">კაცი</a><a href="#">ქალი</a></nav></hubs-accordion>
+    </div>
+    <pre>&lt;hubs-accordion name="sitemap" headline="ფეხბურთი"&gt;&lt;nav class="hb-sitemap"&gt;&lt;a href&gt;ბუცი&lt;/a&gt;…&lt;/nav&gt;&lt;/hubs-accordion&gt;</pre></div>
+  </section>
+
+  <!-- ============ REFERENCE ============ -->
+  <section class="ds" id="usage">
+    <header><h2 class="t-h2">Using the kit</h2><p>Four files, no build step. Load them in this order on any page, then use the tags.</p></header>
+    <div class="card"><pre style="border-top:0">&lt;link rel="stylesheet" href="tokens.css"&gt;
+&lt;link rel="stylesheet" href="hubs.css"&gt;
+&lt;script src="icons.js"&gt;&lt;/script&gt;
+&lt;script src="hubs.js"&gt;&lt;/script&gt;
+
+&lt;h2 class="t-h2"&gt; · &lt;p class="t-body-regular"&gt;   text styles
+padding: var(--space-24); border-radius: var(--radius-xl);
+transition: transform var(--duration-base) var(--ease-enter);
+&lt;section data-reveal&gt; · &lt;div data-reveal-stagger="80"&gt;   scroll animations
+Hubs.toast({...}) · Hubs.quickView({...}) · Hubs.reveal(root) · Hubs.motion()</pre></div>
+  </section>
+
+  <section class="ds" id="flags">
+    <header><h2 class="t-h2">Not tokenised in Figma</h2><p>Kept out of the tokens on purpose. Each needs a decision in Figma before it becomes a token.</p></header>
+    <div class="card"><table class="flags"><thead><tr><th>Where</th><th>Value</th><th>What the kit does</th></tr></thead><tbody>
+      <tr><td>Landing marquee</td><td><code>#C7092F</code></td><td>Not in the kit. Closest variable is System/Additional Red <code>#E03438</code>.</td></tr>
+      <tr><td>Landing value-prop icons</td><td><code>#FF0037</code></td><td>Not in the kit.</td></tr>
+      <tr><td>Landing shop-by-sport headings</td><td>BPG 40px</td><td>Not in the kit; largest text style is H1 32px.</td></tr>
+      <tr><td>Neutral/0 (40%)</td><td>alpha 30%</td><td>Name says 40%, value is 30%. Kit uses the value as <code>--neutral-0-40</code>.</td></tr>
+      <tr><td>Effects / shadows</td><td>toast, menu, input focus ring, switch knob, promo badge</td><td>Figma has no effect styles; components copy each shadow as drawn.</td></tr>
+      <tr><td>Promo badge</td><td>gradients <code>#F49C29 → #EA3A3A → #C90000</code>, white inner glow</td><td>Copied as drawn.</td></tr>
+      <tr><td>Toast status icons</td><td>gradient fills (green, red, amber)</td><td>Copied as drawn.</td></tr>
+      <tr><td>Product card discount text</td><td><code>#FFFFFF</code></td><td>Copied as drawn.</td></tr>
+      <tr><td>Input error message</td><td>12px "55 Roman", no text style</td><td>Uses Micro/Regular.</td></tr>
+      <tr><td>Quick view price</td><td>24px, no text style</td><td>Uses H2.</td></tr>
+      <tr><td>Quick view labels, password dots</td><td><code>#000000</code>, <code>#070808</code></td><td>Uses Text/primary.</td></tr>
+      <tr><td>Modal backdrop</td><td>none in Figma</td><td>Neutral/900 at 40% via <code>color-mix</code>. Needs a scrim token.</td></tr>
+      <tr><td>Quick view close</td><td>no close button in Figma</td><td>Adds a Tertiary Icon Button (md) top-right.</td></tr>
+      <tr><td>Password input hover</td><td>border Neutral/400 (others use 300)</td><td>Uses Neutral/300 like the other inputs.</td></tr>
+      <tr><td>Product card · Black Friday theme</td><td>Brand/Lime (Game tokens)</td><td>Left out with the Game tokens.</td></tr>
+      <tr><td>Component names</td><td>"Detsructive Button", "Tetriary Icon Button", "Ligth Tab", Counter "Property 1"</td><td>Typos in Figma; kit uses the correct spelling.</td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+</div>
+
+<script src="icons.js"></script>
+<script src="hubs.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const copy = (t, what) => { navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); Hubs.toast({ type: 'success', title: 'დაკოპირდა', description: what || t, duration: 1800 }); };
+
+
+  // colors
+  const N = ['transparent', '0', '0-40', '0-60', '50', '100', '200', '300', '400', '500', '600', '700', '800', '900'].map((k) => '--neutral-' + k);
+  const S = ['--system-additional-red', '--error-bold', '--error-subtle', '--warning-bold', '--warning-subtle', '--info-bold', '--info-subtle', '--success-bold', '--success-subtle'];
+  const T = ['--text-primary', '--text-secondary', '--text-tertiary', '--text-white'];
+  function paintSwatches() {
+    const cs = getComputedStyle(document.documentElement);
+    const hex = (v) => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = v; return c.fillStyle; };
+    [['#sw-neutral', N], ['#sw-system', S], ['#sw-text', T]].forEach(([sel, list]) => {
+      $(sel).innerHTML = list.map((v) => `<div data-v="${v}"><i class="chk" style="background-color:transparent"><i style="height:100%;border:0;background:var(${v})"></i></i><b>${v.replace('--', '')}</b><small>${cs.getPropertyValue(v).trim()}</small></div>`).join('');
+      $(sel).querySelectorAll('div').forEach((d) => d.onclick = () => copy(`var(${d.dataset.v})`));
+    });
+  }
+  paintSwatches();
+
+  // typography
+  const ty = [['t-h1', 'H1', 'BPG 32 / 140%'], ['t-h1-mobile', 'H1 Mobile', 'BPG 24 / 140%'], ['t-h2', 'H2', 'BPG 24 / 140%'], ['t-h2-mobile', 'H2 Mobile', 'BPG 20 / 140%'],
+    ['t-h3-semibold', 'H3 / Semibold', 'Noto 600 20 / 140%'], ['t-h3-medium', 'H3 / Medium', 'Noto 500 20 / 140%'],
+    ['t-body-lg-bold', 'Body-lg / Bold', 'Noto 700 16 / 150%'], ['t-body-lg-semibold', 'Body-lg / Semibold', 'Noto 600 16 / 150%'], ['t-body-lg-medium', 'Body-lg / Medium', 'Noto 500 16 / 150%'], ['t-body-lg-regular', 'Body-lg / Regular', 'Noto 400 16 / 150%'],
+    ['t-body-bold', 'Body / Bold', 'Noto 700 14 / 20'], ['t-body-semibold', 'Body / Semibold', 'Noto 600 14 / 20'], ['t-body-medium', 'Body / Medium', 'Noto 500 14 / 20'], ['t-body-regular', 'Body / Regular', 'Noto 400 14 / 20'],
+    ['t-button-lg', 'Button / Button-lg', 'BPG 16 / 100% · +0.5px'], ['t-button-sm', 'Button / Button-sm', 'BPG 14 / 16 · +0.5px'],
+    ['t-caption-bold', 'Caption / Bold', 'Noto 700 13 / 150%'], ['t-caption-semibold', 'Caption / Semibold', 'Noto 600 13 / 150%'], ['t-caption-medium', 'Caption / Medium', 'Noto 500 13 / 150%'], ['t-caption-regular', 'Caption / Regular', 'Noto 400 13 / 150%'],
+    ['t-micro-bold', 'Micro / Bold', 'Noto 700 12 / 140%'], ['t-micro-semibold', 'Micro / Semibold', 'Noto 600 12 / 140%'], ['t-micro-medium', 'Micro / Medium', 'Noto 500 12 / 140%'], ['t-micro-regular', 'Micro / Regular', 'Noto 400 12 / 140%']];
+  $('#type-list').innerHTML = ty.map(([c, n, s]) => `<div class="ty"><div><div class="t-caption-semibold">${n}</div><small>.${c} · ${s}</small></div><div class="${c}">ფეხბურთის ბუცები ახალი სეზონისთვის · Phantom 6</div></div>`).join('');
+
+  // spacing / radius
+  const sp = [0, 2, 4, 8, 12, 16, 20, 24, 32, 36, 40, 48, 56, 64, 80, 96, 104, 120, 152, 176];
+  $('#space-list').innerHTML = sp.map((s) => `<div class="sp"><code>--space-${s}</code><span class="t-caption-regular" style="color:var(--text-tertiary)">${s}px</span><i style="width:0" data-w="${s}"></i></div>`).join('');
+  const rd = [['--radius-none', '0'], ['--radius-sm', '2'], ['--radius', '4'], ['--radius-md', '8'], ['--radius-lg', '12'], ['--radius-xl', '16'], ['--radius-xxl', '24'], ['--radius-full', '9999']];
+  $('#radius-list').innerHTML = rd.map(([v, p]) => `<div><i style="border-radius:var(${v})"></i>${v}<span>${p}px</span></div>`).join('');
+
+  // motion
+  const du = [['--duration-instant', 100], ['--duration-fast', 160], ['--duration-base', 240], ['--duration-slow', 400], ['--duration-slower', 600]];
+  $('#motion-list').innerHTML = du.map(([v, ms]) => `<div class="mo"><code>${v}</code><span class="t-caption-regular" style="color:var(--text-tertiary)">${ms}ms</span><div class="track"><span class="dot" style="transition:left var(${v}) var(--ease-enter)"></span></div></div>`).join('');
+  const ea = [['--ease-standard', 'most UI'], ['--ease-enter', 'arriving'], ['--ease-exit', 'leaving'], ['--ease-spring', 'small overshoot']];
+  $('#ease-list').innerHTML = ea.map(([v, n]) => `<div class="mo"><code>${v}</code><span class="t-caption-regular" style="color:var(--text-tertiary)">${n}</span><div class="track"><span class="dot" style="transition:left var(--duration-slower) var(${v})"></span></div></div>`).join('');
+  const play = (sel) => $(sel).querySelectorAll('.track').forEach((t) => t.classList.toggle('go'));
+  $('#play').addEventListener('click', () => play('#motion-list'));
+  $('#play2').addEventListener('click', () => play('#ease-list'));
+  $('#reveal-demo').innerHTML = ['Phantom', 'Mercurial', 'Predator', 'Tiempo', 'Samba', 'Adizero'].map((n) => `<div style="width:120px;height:88px;border-radius:var(--radius-xl);background:var(--neutral-100);display:grid;place-items:center" class="t-caption-medium">${n}</div>`).join('');
+  $('#replay').addEventListener('click', () => { $('#reveal-demo').querySelectorAll('[data-reveal]').forEach((c) => c.classList.remove('in')); setTimeout(() => Hubs.reveal($('#motion')), 50); });
+  Hubs.reveal();
+  new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { e.target.querySelectorAll('[data-w]').forEach((i) => i.style.width = i.dataset.w + 'px'); o.disconnect(); } })).observe($('#space-list'));
+
+  // icons
+  $('#icon-grid').innerHTML = HubsIcons.names.map((n) => `<button type="button" data-n="${n}">${HubsIcons.svg(n, 24)}<span>${n}</span></button>`).join('');
+  $('#icon-grid').onclick = (e) => { const b = e.target.closest('button'); if (b) copy(`<hubs-icon name="${b.dataset.n}"></hubs-icon>`); };
+
+  // quick view
+  const shoe = { category: 'Sport Shoes', name: 'JR PHANTOM 6 LOW CLUB TF', sku: 'HQ2006-446-38.5', price: 306.75, oldPrice: 409,
+    images: ['img/shoe.webp', 'img/product.webp', 'img/shoe.webp', 'img/product.webp'],
+    sizes: ['40.5', '41', '42', '43', '44', '45', '46', { label: '47', disabled: true }], colors: ['White+Bringht'] };
+  $('#qv-open').addEventListener('click', () => Hubs.quickView(shoe));
+  $('#qv-open2').addEventListener('click', () => Hubs.quickView({ ...shoe, price: 479, oldPrice: null, name: 'Nike Journey Run' }));
+
+  // toasts
+  $('#t1').addEventListener('click', () => Hubs.toast({ type: 'success', title: 'კალათაში დაემატა', description: 'Nike Phantom 6 · ზომა 42' }));
+  $('#t2').addEventListener('click', () => Hubs.toast({ type: 'error', title: 'გადახდა ვერ მოხერხდა', description: 'სცადეთ თავიდან ან აირჩიეთ სხვა ბარათი.' }));
+  $('#t3').addEventListener('click', () => Hubs.toast({ type: 'warning', title: 'მარაგში ბოლო 2 ცალია' }));
+
+  // otp / promo
+  $('#otp').addEventListener('complete', (e) => { const ok = e.detail.code === '1234'; $('#otp').setAttribute('state', ok ? 'positive' : 'error'); if (ok) Hubs.toast({ type: 'success', title: 'კოდი დადასტურდა' }); });
+  $('#promo').addEventListener('apply', (e) => { const p = $('#promo'); if (e.detail.code.toUpperCase() === 'HUBS10') { p.removeAttribute('error'); Hubs.toast({ type: 'success', title: 'პრომოკოდი გააქტიურდა', description: '-10% ყველა პროდუქტზე' }); } else p.setAttribute('error', 'პრომოკოდი არ მოიძებნა (სცადეთ HUBS10)'); });
+
+  // side tabs demo
+  $('#side').addEventListener('click', (e) => { const t = e.target.closest('hubs-side-tab'); if (!t || t.hasAttribute('destructive')) return; $('#side').querySelectorAll('hubs-side-tab').forEach((x) => x.toggleAttribute('current', x === t)); });
+
+  // active nav link
+  const links = [...document.querySelectorAll('aside a')];
+  const navIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('section.ds').forEach((s) => navIO.observe(s));
+})();
+</script>
+</body>
+</html>

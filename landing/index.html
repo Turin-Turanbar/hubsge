@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hubs.ge Landing</title>
+<meta name="claude:search" content="The Hubs.ge sports store landing page, desktop and mobile, built from the Hubs.ge design system kit: hero, shop by sport with hover previews, product rails, a 3D shoe finder, sport banners, national team kits, deals, brand icons, value props, site map accordion and footer.">
+<!-- Hubs.ge kit (copied from ../design-system — edit there, then copy into kit/) -->
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="kit/hubs.css">
+<script src="kit/icons.js"></script>
+<script src="kit/hubs.js" defer></script>
+<!-- Site chrome shared by all pages: header, menus, search, footer (kit/site.js is included right after the header placeholder) -->
+<link rel="stylesheet" href="kit/site.css">
+<style>
+/* Page layout only. Colours, type, spacing, radius and motion come from the kit tokens.
+   Values marked FIGMA-HARDCODED are drawn in Figma without a variable (see design-system/README). */
+:root { --gut: var(--space-48); --sec: var(--space-64); }
+
+
+/* 03 Hero */
+/* Figma "Banner Responsive": landscape screens 12:5 (e.g. 1870×779 at 1920, 1230×513 at 1280), portrait screens 3:4; sides 24 desktop / 16 tablet / 8 mobile */
+.hero { padding: var(--space-24); }
+.banner { position: relative; aspect-ratio: 12 / 5; border-radius: var(--radius-xl); overflow: hidden; background: var(--neutral-800);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--space-8); }
+/* Hero carousel: slides crossfade; each slide is a whole-banner link (no CTA button in Figma). Slide 2 = Zarapkhana collab → /zarapkhana */
+.hslide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity var(--duration-slower) var(--ease-standard), visibility 0s linear var(--duration-slower); }
+.hslide.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+.hslide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); transition: scale 400ms var(--ease-enter); -webkit-user-drag: none; user-select: none; }
+.banner { touch-action: pan-y; }
+.hslide:first-child img { animation: hero-in var(--duration-slower) var(--ease-enter) both; }
+@keyframes hero-in { from { transform: scale(1.04); opacity: 0; } }
+.hslide:focus-visible { outline: 2px solid var(--neutral-0); outline-offset: -4px; border-radius: var(--radius-xl); }
+@media (hover: hover) { .hslide:hover img { scale: 1.03; } } /* slight zoom on hover */
+.hslide.zk { --op: 50% 52%; } /* Figma hero slide crop: both bracelets on the folded shirt centred */
+@media (orientation: portrait) and (max-width: 1199px) { .hslide.zk { --op: 60% 50%; } } /* keep the gold chain inside the 3:4 crop */
+@media (orientation: portrait) and (max-width: 1199px) { .banner { aspect-ratio: 3 / 4; } } /* portrait phones + tablets */
+.dots { position: relative; z-index: 1; display: flex; gap: var(--space-8); padding: 0 0 var(--space-8); }
+/* Figma "Button - სლაიდის არჩევა": 120×30 hit area, 3px bar */
+.dots button { width: 120px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
+.dots button::before { content: ""; width: 100%; height: 3px; border-radius: var(--radius-full); background: var(--neutral-0-40); transition: background-color var(--duration-base) var(--ease-standard); }
+.dots button[aria-current="true"]::before { background: var(--neutral-0); }
+.dots button:focus-visible { outline: 2px solid var(--neutral-0); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+/* Section shell */
+.sec { padding: var(--sec) var(--gut); }
+
+/* 05 Product rails */
+.rail { padding: var(--sec) 0 var(--sec) var(--gut); }
+/* Figma 05 / 06: best-sellers rail ends with 80, editorial banners start with 80 (desktop) */
+@media (min-width: 1200px) { .rail[data-rail="pop"] { padding-bottom: var(--space-80); } .eds { padding-top: var(--space-80); } }
+.rail-h { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); padding-right: var(--gut); margin-bottom: var(--space-24); }
+.rail-r { display: flex; align-items: center; gap: var(--space-16); } /* Figma: "ყველას ნახვა" text button + arrows */
+.rail-h .arrows { display: flex; gap: var(--space-4); }
+.track { display: flex; gap: var(--space-16); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding-right: var(--gut); }
+.track::-webkit-scrollbar { display: none; }
+.track > hubs-product-card { flex: none; width: 352px; scroll-snap-align: start; } /* Figma Product Card / Landing: 352 desktop */
+
+/* Shoe finder (separate component) */
+.finder { display: block; width: 100%; height: 80vh; height: 80svh; min-height: 640px; border: 0; background: var(--neutral-100); } /* fills ~80% of the screen (user), never shorter than its content */
+
+/* 06 / 10 Sport banners */
+.bans { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); }
+
+/* 09 National teams */
+.teams { display: flex; flex-direction: column; gap: var(--space-32); }
+/* partner lockup: Hubs.ge × GFF + Georgian Rugby Union (official SVGs) — class was .lock, which clashed with body.lock */
+.plock { display: flex; align-items: center; gap: var(--space-16); height: 40px; } /* Figma Partner lockup: 40 tall */
+.plock .x { color: var(--text-tertiary); }
+.plock .gru { width: auto; height: 32px; }
+.accent { width: 48px; height: 4px; background: var(--brand-red); /* Figma Brand/Red */ }
+.th { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-16); max-width: 573px; }
+.tcol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-32); }
+.th p { color: var(--text-tertiary); }
+.split { display: flex; gap: var(--space-24); align-items: flex-start; }
+.bimg { flex: 1; position: sticky; top: var(--sec); height: calc(100vh - 2 * var(--sec)); /* full screen height minus section margins; sticks while the right column scrolls */ border-radius: var(--radius-xl); overflow: hidden; }
+/* Desktop: image full-bleed to the left/top edge, full viewport height while the products scroll (Figma: Brand image — sticky · full-bleed, 100vh) */
+@media (min-width: 1200px) {
+  .teams { padding-top: 0; padding-left: 0; }
+  .teams .split { gap: var(--space-48); }
+  .teams .bimg { top: 0; height: 100vh; border-radius: 0; }
+  .teams .tcol { padding-top: var(--sec); }
+  .teams .hb-card.landing .media { aspect-ratio: auto; height: 440px; } /* Figma 09: cards stretch to 448 wide but keep the 520 card height (440 image) */
+}
+.bimg img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-slower) var(--ease-enter); }
+.bimg:hover img { transform: scale(1.04); }
+.bimg .pill { position: absolute; left: var(--space-24); top: var(--space-24); display: flex; align-items: center; gap: var(--space-8); padding: 6px var(--space-12); border-radius: var(--radius-full); background: var(--neutral-0); }
+.bimg .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-red); /* Figma Brand/Red */ }
+.grid { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
+
+/* 07 Icons */
+
+/* 11 Value props band + 12 Categories (Figma variant B) */
+.vp { display: flex; flex-direction: column; gap: var(--space-64); }
+.band { display: flex; padding: var(--space-48) var(--space-16); border-radius: var(--radius-xl); background: var(--brand-charcoal); color: var(--text-white); }
+.stat { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-12); padding: 0 var(--space-32); }
+.stat + .stat { box-shadow: inset 1px 0 0 var(--neutral-700); }
+.stat .top { display: flex; align-items: center; gap: var(--space-12); } /* Figma Top row: gap 12 */
+.stat .top b { font-weight: 400; white-space: nowrap; transform: translateY(.1em); } /* BPG digits sit ~2.5px high in their line box: optical centring next to the icon */
+.stat .ico { width: 24px; height: 24px; flex: none; background: currentColor; -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+.stat .tx { display: flex; flex-direction: column; gap: var(--space-4); }
+.stat .tx p { color: var(--neutral-400); }
+
+/* 13 Site map */
+.catg { display: flex; flex-direction: column; gap: var(--space-24); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+/* Carousel Progress: shared component in kit/site.css + Hubs.carouselProgress() (kit/site.js) */
+
+
+@media (max-width: 1199px) {
+  :root { --gut: var(--space-32); }
+  .hero { padding: var(--space-16); }
+  .split { flex-direction: column; } .bimg, .grid, .tcol { width: 100%; }
+  .bimg { position: relative; top: auto; height: auto; aspect-ratio: 900 / 706; }
+  .track > hubs-product-card { width: 300px; }
+  .band { flex-wrap: wrap; row-gap: var(--space-32); } .stat { flex: 1 1 50%; } .stat:nth-child(3) { box-shadow: none; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .hero { padding: var(--space-8); } } /* phones held sideways (Figma 800×360: 8 sides) */
+
+/* ---------- Mobile (Figma "Landing 1 — Mobile 402") ---------- */
+@media (max-width: 767px) {
+  :root { --gut: var(--space-16); --sec: var(--space-36); }
+  .hero { padding: var(--space-8); }
+  .dots button { width: 56px; }
+  .t-h1.rs { font-size: 24px; } /* = H1 Mobile */
+  .t-h2.rs { font-size: 20px; } /* = H2 Mobile */
+  .rail { padding-top: var(--sec); padding-bottom: var(--sec); }
+  .rail-h { padding-right: var(--gut); margin-bottom: var(--space-20); } /* Figma mobile rail: headline, 20 gap, cards */
+  .rail[data-rail="pop"] { padding-bottom: var(--space-48); } .eds { padding-top: var(--space-48); }
+  .th > div { gap: var(--space-16) !important; } .th p { font: 400 14px/20px var(--font-body); } /* Figma Title block: gap 16, Body/Regular */
+  .rail-h .arrows { display: none; } /* mobile: "ყველას ნახვა" pushed to the right edge */
+  .track { gap: var(--space-12); padding-right: var(--gut); }
+  .track > hubs-product-card { width: 224px; }
+  .finder { min-height: 700px; }
+  .bans { grid-template-columns: 1fr; gap: var(--space-12); } /* paired banners stack vertically on mobile, no horizontal scroll */
+  .teams { gap: var(--space-16); }
+  .plock { gap: var(--space-12); } .plock .gru { height: 26px; }
+  .accent { width: 40px; }
+  .bimg { aspect-ratio: 370 / 278; flex: none; position: relative; top: auto; height: auto; }
+  .split { gap: var(--space-16); } .tcol { display: contents; } /* Figma mobile order: header, image, products */
+  .th { order: 0; } .bimg { order: 1; } .grid { order: 2; } .tmore { order: 3; align-self: stretch; } /* full-width "მეტის ნახვა" like Figma */
+  .rail .cprog { margin: var(--space-20) var(--gut) 0 0; } .teams .cprog { order: 2; align-self: stretch; }
+  .grid { display: flex; gap: var(--space-12); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; margin-right: calc(-1 * var(--gut)); padding-right: var(--gut); }
+  .grid > hubs-product-card { flex: none; width: 224px; }
+  .vp { padding: 0; gap: 0; }
+  .band { flex-direction: column; flex-wrap: nowrap; row-gap: 0; padding: var(--space-4) var(--space-20); border-radius: 0; }
+  .stat { flex: none; }
+  .stat { flex-direction: row; align-items: center; gap: var(--space-24); padding: var(--space-16) 0; }
+  .stat + .stat { box-shadow: inset 0 1px 0 var(--neutral-700); }
+  .stat .top { width: 114px; flex: none; gap: var(--space-8); }
+  .stat .top b { font-size: 20px; } /* = H2 Mobile */
+  .stat .tx { gap: 2px; } .stat .tx span { font-size: 14px; line-height: 20px; } /* = Body/Semibold */
+  .catg { padding: var(--space-36) var(--space-16); gap: var(--space-16); } /* Figma 14 Categories (mobile) */
+  .catg:not(.open) .more { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="site-header"></div><script src="kit/site.js"></script>
+
+
+<main>
+<!-- 03 Hero -->
+<section class="hero">
+  <div class="banner" id="hero" role="region" aria-roledescription="carousel" aria-label="მთავარი ბანერი">
+    <a class="hslide on" href="https://hubs.ge"><img src="img/hero.webp" alt="ნაკრების ფორმები"></a>
+    <a class="hslide zk" href="zarapkhana/" tabindex="-1"><img src="img/hero-zarapkhana.webp" alt="ზარაფხანა × Hubs.ge — სამაჯურები „მე ვარ საქართველო“ და „ძალა ერთობაშია“ ნაკრების მაისურზე" loading="lazy"></a>
+    <div class="dots"></div>
+  </div>
+</section>
+
+<!-- 04 Shop by Sport (Figma: Shop by Sport / Sport Row) -->
+<section class="sec" data-reveal>
+  <hubs-sport-list>
+    <a href="#" count="1,240" image="kit/img/sections/sport-football.webp">ფეხბურთი</a>
+    <a href="#" count="386" image="kit/img/sections/sport-padel.webp">პადელი</a>
+    <a href="#" count="912" image="kit/img/sections/sport-running.webp">სირბილი</a>
+    <a href="#" count="1,034" image="kit/img/sections/sport-lifestyle.webp">ყოველდღიური</a>
+  </hubs-sport-list>
+</section>
+
+<!-- 05 Product Rail — headline + chevrons, no tabs, no "see all" (Figma 05 Product Rail) -->
+<section class="rail" data-rail="pop" data-reveal>
+  <div class="rail-h">
+    <h2 class="t-h2 rs">ყველაზე გაყიდვადი</h2>
+    <div class="rail-r"><hubs-link href="#">ყველას ნახვა</hubs-link><div class="arrows"><hubs-icon-button variant="secondary" size="lg" icon="chevron-left" label="წინა" data-dir="-1"></hubs-icon-button><hubs-icon-button variant="secondary" size="lg" icon="chevron-right" label="შემდეგი" data-dir="1"></hubs-icon-button></div></div>
+  </div>
+  <div class="track"></div>
+</section>
+
+<!-- Shoe Finder: separate component (finder/index.html) -->
+<iframe class="finder" src="finder/index.html#embed" title="ფეხსაცმლის მძებნელი" loading="lazy" data-reveal></iframe>
+
+<!-- 06 Sport Editorial Banners (Figma: Sport Banner) -->
+<section class="sec eds" data-reveal>
+  <div class="bans">
+    <hubs-sport-banner eyebrow="ფეხბურთი" title="ბუცები ახალი სეზონისთვის" image="kit/img/sections/banner-football.webp" href="#"></hubs-sport-banner>
+    <hubs-sport-banner eyebrow="სირბილი" title="სარბენი ფეხსაცმელი ყოველდღიური კილომეტრებისთვის" image="kit/img/sections/banner-running.webp" href="#"></hubs-sport-banner>
+  </div>
+</section>
+
+<!-- 09 Georgian National Teams -->
+<section class="sec teams" data-reveal>
+  <div class="split">
+    <div class="bimg"><img src="img/fanshop.webp" alt="საქართველოს ნაკრების ფორმა"></div>
+    <div class="tcol">
+  <div class="th">
+    <div class="plock"><img src="svg/logo.svg" width="57" height="32" alt="Hubs.ge"><span class="t-body-lg-semibold x">×</span><img class="gru" src="svg/logo-rugby-union.svg" width="150" height="32" alt="საქართველოს რაგბის კავშირი"></div>
+    <span class="accent"></span>
+    <div style="display:flex;flex-direction:column;gap:var(--space-8)"><h2 class="t-h2 rs">საქართველოს ნაკრებების ფორმები</h2><p class="t-body-lg-regular">ის, რასაც მოედანზე ატარებენ — ფეხბურთისა და რაგბის ნაკრებების ოფიციალური ეკიპირება.</p></div>
+  </div>
+    <div class="grid" id="teamGrid"></div>
+    <div class="tmore"><hubs-button variant="secondary" size="lg" full href="https://hubs.ge/products/fan-shop/national">მეტის ნახვა</hubs-button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Deals -->
+<section class="sec" style="padding-bottom:0" data-reveal>
+  <div class="bans">
+    <hubs-sport-banner eyebrow="ფასდაკლება" title="სეზონის ფასდაკლება — 30%-მდე" image="kit/img/sections/banner-sale.webp" href="#"></hubs-sport-banner>
+    <hubs-sport-banner eyebrow="აუთლეტი" title="წინა სეზონის მოდელები 50%-მდე" image="kit/img/sections/banner-outlet.webp" href="#" button="ნახვა"></hubs-sport-banner>
+  </div>
+</section>
+<section class="rail" data-rail="sale" data-reveal>
+  <div class="rail-h">
+    <h2 class="t-h2 rs">ფასდაკლებები</h2>
+    <div class="rail-r"><hubs-link href="#">ყველას ნახვა</hubs-link><div class="arrows"><hubs-icon-button variant="secondary" size="lg" icon="chevron-left" label="წინა" data-dir="-1"></hubs-icon-button><hubs-icon-button variant="secondary" size="lg" icon="chevron-right" label="შემდეგი" data-dir="1"></hubs-icon-button></div></div>
+  </div>
+  <div class="track"></div>
+</section>
+
+<!-- 11 Value Props (Figma: 11 Value Props + Categories — Desktop / 11 Value Props (mobile); categories removed, the site map covers them) -->
+<section class="sec vp">
+  <div class="band" data-reveal-stagger="60">
+    <div class="stat"><div class="top"><i class="ico" style="--src:url(svg/i-truck-fill.svg)"></i><b class="t-h2">24 სთ</b></div><div class="tx"><span class="t-body-lg-semibold">სწრაფი მიტანა</span><p class="t-caption-regular"><span class="desk">თბილისში 24 საათში მიგიტანთ, რეგიონებში — 2–3 სამუშაო დღეში.</span><span class="mob">თბილისში 24 საათში</span></p></div></div>
+    <div class="stat"><div class="top"><i class="ico" style="--src:url(svg/i-shield-fill.svg)"></i><b class="t-h2">0 ₾</b></div><div class="tx"><span class="t-body-lg-semibold">გადახდა მიტანისას</span><p class="t-caption-regular"><span class="desk">წინასწარ არაფერს იხდით. გადაიხადეთ ნაღდით ან ბარათით, როცა შეკვეთა ხელში გექნებათ.</span><span class="mob">ნაღდით ან ბარათით</span></p></div></div>
+    <div class="stat"><div class="top"><i class="ico" style="--src:url(svg/i-star-fill.svg)"></i><b class="t-h2">100%</b></div><div class="tx"><span class="t-body-lg-semibold">ორიგინალი პროდუქცია</span><p class="t-caption-regular"><span class="desk">Nike, Adidas, Puma და Macron-ის ოფიციალური დილერი. ასლებს არ ვყიდით.</span><span class="mob">ოფიციალური დილერი</span></p></div></div>
+    <div class="stat"><div class="top"><i class="ico" style="--src:url(svg/i-return-fill.svg)"></i><b class="t-h2">14 დღე</b></div><div class="tx"><span class="t-body-lg-semibold">დაბრუნების გარანტია</span><p class="t-caption-regular"><span class="desk">არ მოგერგოთ? დააბრუნეთ 14 დღის განმავლობაში, მარტივად და ზედმეტი კითხვების გარეშე.</span><span class="mob">დააბრუნეთ 14 დღეში</span></p></div></div>
+  </div>
+</section>
+
+<!-- 13 Categories: popular categories as chips (Figma 13 Categories / 14 Categories (mobile)); replaces the site map -->
+<section class="sec catg" id="catg" data-reveal>
+  <h2 class="t-h3-semibold">კატეგორიები</h2>
+  <div class="chips">
+      <a class="hb-chip lg" href="#">ფეხბურთის ბუცები</a>
+      <a class="hb-chip lg" href="#">შიპოვკები</a>
+      <a class="hb-chip lg" href="#">ნაკრების ფორმები</a>
+      <a class="hb-chip lg" href="#">სარბენი ფეხსაცმელი</a>
+      <a class="hb-chip lg" href="#">სავარჯიშო ტანსაცმელი</a>
+      <a class="hb-chip lg" href="#">პადელის რაკეტები</a>
+      <a class="hb-chip lg" href="#">ჩოგბურთი</a>
+      <a class="hb-chip lg" href="#">ყოველდღიური სპორტული</a>
+      <a class="hb-chip lg more" href="#">ჩანთები და ზურგჩანთები</a>
+      <a class="hb-chip lg more" href="#">ბურთები</a>
+      <a class="hb-chip lg more" href="#">მეკარის ხელთათმანები</a>
+      <a class="hb-chip lg more" href="#">დამცავები</a>
+      <a class="hb-chip lg more" href="#">საბავშვო ფეხსაცმელი</a>
+      <a class="hb-chip lg more" href="#">ქუდები და აქსესუარები</a>
+      <a class="hb-chip lg more" href="#">აუთლეტი</a>
+      <button class="hb-chip lg mob" type="button" id="catMore">+7 სხვა</button>
+  </div>
+</section>
+</main>
+
+<div id="site-footer"></div>
+
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Products (sample data from Figma)
+const I = (f) => `img/nav/${f}.webp`;
+// Landing products: cut-out photos (padded inside the tile), colour tiles for the hover swap, optional promo badge
+const prods = [
+  ['საბავშვო ბუცი - Nike Phantom 6 Low Academy FG/MG', 255, 'boot1', ['boot1', 'boot4', 'boot6'], 2, 'recommends'],
+  ['საქართველოს ნაკრების საშინაო მაისური 2026 - Macron', 249, 'shirt-stripe', ['shirt-stripe', 'shirt-red', 'shirt-black'], 0, 'popular'],
+  ['სარბენი ფეხსაცმელი - adidas Adizero EVO SL', 479, 'adizero', ['adizero', 'airmax']],
+  ['adidas Predator Elite FG - ბუცი ბუნებრივი საფარისთვის', 619, 'boot2', ['boot2', 'boot5', 'boot3'], 3],
+  ['საქართველოს რაგბის ნაკრების მაისური', 229, 'shirt-hoops', ['shirt-hoops', 'shirt-navy']],
+  ['adidas Samba OG - ყოველდღიური ფეხსაცმელი', 349, 'samba', []],
+  ['პადელის ფეხსაცმელი - Asics Gel-Resolution', 389, 'padel', []],
+  ['სარბენი მაისური - Nike Dri-FIT ADV', 159, 'singlet', ['singlet', 'tee-offwhite']],
+];
+const kits = [
+  ['საქართველოს ნაკრების საშინაო მაისური 2026 - Macron', 249, 'shirt-stripe', ['shirt-stripe', 'shirt-red', 'shirt-black'], 0, 'popular'],
+  ['საქართველოს ნაკრების გასვლის მაისური 2026 - Macron', 249, 'shirt-red', ['shirt-red', 'shirt-stripe', 'shirt-black']],
+  ['საქართველოს ნაკრების მესამე მაისური - Macron', 249, 'shirt-black', ['shirt-black', 'shirt-red', 'shirt-stripe']],
+  ['საქართველოს რაგბის ნაკრების მაისური', 229, 'shirt-hoops', ['shirt-hoops', 'shirt-navy'], 0, 'recommends'],
+  ['რაგბის სავარჯიშო მაისური - Macron', 219, 'shirt-navy', ['shirt-navy', 'shirt-hoops']],
+  ['გულშემატკივრის მაისური - საქართველო', 129, 'tee-offwhite', ['tee-offwhite', 'singlet']],
+];
+const card = ([n, p, img, cols = [], more = 0, promo], sale) => `<hubs-product-card variant="landing" name="${esc(n)}" price="${sale ? (p * .75).toFixed(2) : p}"${sale ? ` old-price="${p}"` : ''} image="${I(img)}"${cols.length > 1 ? ` colors="${cols.map(I).join(',')}"` : ''}${more ? ` more-colors="${more}"` : ''}${promo && !sale ? ` promo="${promo}"` : ''} href="#"></hubs-product-card>`;
+$('#teamGrid').innerHTML = kits.map((p) => card(p, false)).join('');
+
+// Each rail shows its own product set (sample data until the catalogue API is wired)
+const [phantom, homeKit, adizero, predator, , samba, , singlet] = prods;
+const [, awayKit, thirdKit] = kits;
+const RAILS = {
+  pop: [homeKit, samba, phantom, awayKit, adizero, predator, thirdKit, singlet],
+  sale: [...prods, awayKit, thirdKit],
+};
+const fillRail = (sec) => { $('.track', sec).innerHTML = (RAILS[sec.dataset.rail] || prods).map((p) => card(p, sec.dataset.rail === 'sale')).join(''); };
+
+// Rails: arrows scroll one card
+$$('[data-rail]').forEach((sec) => {
+  const track = $('.track', sec);
+  fillRail(sec);
+  $$('[data-dir]', sec).forEach((b) => b.addEventListener('click', () => { const w = track.firstElementChild.getBoundingClientRect().width + 16; track.scrollBy({ left: w * +b.dataset.dir }); }));
+});
+
+// Carousel Progress under swipe rows (mobile) — shared kit component
+const progress = (sc, after) => Hubs.carouselProgress(sc, after);
+$$('[data-rail] .track').forEach((t) => progress(t, t));
+progress($('#teamGrid'), $('#teamGrid'));
+
+// Product cards switch to the mobile variant under 768px
+const mq = matchMedia('(max-width: 767px)');
+const setDevice = () => $$('hubs-product-card').forEach((c) => c.setAttribute('device', mq.matches ? 'mobile' : 'desktop'));
+mq.addEventListener('change', setDevice); setDevice();
+
+// 07 Icons
+
+// 03 Hero carousel: slides crossfade, autoplay 6 s (paused on hover / focus / hidden tab, off with reduced motion), dots, swipe
+{ const hero = $('#hero'), slides = $$('.hslide', hero), dots = $('.dots', hero); let i = 0, t, swiped = 0;
+  dots.innerHTML = slides.map((s, k) => `<button type="button" aria-label="სლაიდი ${k + 1} / ${slides.length}" aria-current="${k === 0}"></button>`).join('');
+  const go = (k) => { i = (k + slides.length) % slides.length;
+    slides.forEach((s, n) => { s.classList.toggle('on', n === i); s.tabIndex = n === i ? 0 : -1; s.setAttribute('aria-hidden', n !== i); });
+    $$('button', dots).forEach((b, n) => b.setAttribute('aria-current', n === i)); };
+  const stop = () => clearInterval(t);
+  const play = () => { stop(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) t = setInterval(() => go(i + 1), 6000); };
+  dots.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; go([...dots.children].indexOf(b)); play(); });
+  hero.addEventListener('mouseenter', stop); hero.addEventListener('mouseleave', play);
+  hero.addEventListener('focusin', stop); hero.addEventListener('focusout', play);
+  let x0 = null;
+  hero.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+  hero.addEventListener('pointerup', (e) => { if (x0 == null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 40) { go(i + (d < 0 ? 1 : -1)); play(); swiped = Date.now(); } });
+  hero.addEventListener('click', (e) => { if (Date.now() - swiped < 400) e.preventDefault(); }, true); // a swipe is not a click on the slide link
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
+  go(0); play(); }
+
+// 13 Categories: mobile shows 8 chips + "+7 სხვა"
+$('#catMore')?.addEventListener('click', (e) => { $('#catg').classList.add('open'); e.currentTarget.remove(); });
+
+}
+
+
+
+</script>
+</body>
+</html>

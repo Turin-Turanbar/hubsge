@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hubs.ge Shoe Finder</title>
+<meta name="claude:search" content="A live prototype of the Hubs.ge shoe finder section for testing motion. Browse a row of football boots, spin the selected boot in 3D, open the quick-view panel and the filter popover. A light grey product carousel with a real-time 3D model and a motion tuning panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bpg-banner-quadrosquare@1.0.0/css/bpg-banner-quadrosquare.css" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+/* Hubs.ge tokens (from Figma variables) */
+:root{
+  color-scheme:light;
+  --n0:#ffffff;--n100:#f2f2f2;--n200:#e0e0e0;--n800:#262626;--n900:#0d0d0d;
+  --t1:#0d0d0d;--t2:#5c5c5c;--t3:#7a7a7a;--tw:#ffffff;
+  --head:'BPG Banner QuadroSquare','Noto Sans Georgian',sans-serif;
+  --body:'Noto Sans Georgian',sans-serif;
+  /* motion (tunable) */
+  --dur:600ms;--ease:cubic-bezier(.22,1,.36,1);--pdur:320ms;--blur:16px;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--n100);color:var(--t1);font:500 13px/1.5 var(--body);overflow-x:clip}
+html{overflow-x:hidden;overscroll-behavior-x:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--n900);outline-offset:2px}
+svg{display:block}
+
+/* text styles */
+.h1{font:400 32px/1.4 var(--head);margin:0;color:var(--t1)}
+.h1m{font:400 24px/1.4 var(--head);margin:0}
+.h3{font:600 20px/1.4 var(--body);margin:0}
+.blgs{font:600 16px/1.5 var(--body)}
+.bs{font:600 14px/20px var(--body)}
+.cm{font:500 13px/1.5 var(--body)}
+.cr{font:400 13px/1.5 var(--body)}
+.info .hint{color:var(--t2)}
+.mm{font:500 12px/1.4 var(--body)}
+.ms{font:600 12px/1.4 var(--body)}
+.btxt{font:400 14px/16px var(--head);letter-spacing:.5px}
+
+/* DS buttons */
+.pbtn,.sbtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:48px;padding:16px 24px;border-radius:999px;white-space:nowrap;transition:background-color 160ms,transform 160ms}
+.pbtn{background:var(--n800);color:var(--tw)}
+.pbtn:hover{background:var(--n900)}
+.sbtn{background:var(--n0);color:var(--t1);box-shadow:inset 0 0 0 1px var(--n200)}
+.sbtn:hover{background:var(--n100)}
+.pbtn:active,.sbtn:active,.ibtn:active{transform:scale(.97)}
+.ibtn{display:inline-grid;place-items:center;border-radius:999px;background:var(--n0);box-shadow:inset 0 0 0 1px var(--n200);transition:background-color 160ms,transform 160ms}
+.ibtn:hover{background:var(--n100)}
+.ibtn.md{width:36px;height:36px}.ibtn.lg{width:48px;height:48px}
+.ibtn svg{width:16px;height:16px}
+
+/* section */
+.finder{position:relative;height:100vh;height:100svh;min-height:640px;padding:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;overflow:hidden;background:var(--n100);isolation:isolate}
+.blurgrp{transition:filter var(--pdur) var(--ease),opacity var(--pdur) var(--ease)}
+.finder.filters .blurgrp{filter:blur(var(--blur));opacity:.3;pointer-events:none}
+
+.stage{position:relative;z-index:1;width:100%;flex:none;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.slot{position:absolute;left:calc(50% - 280px);width:560px;height:420px;transform-origin:50% 100%;transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease),filter var(--pdur) var(--ease);cursor:pointer;will-change:transform}
+.slot.jump{transition:none}
+.slot img{position:absolute;pointer-events:none;-webkit-user-drag:none}
+.slot .flat{left:12%;top:12%;width:76%;height:76%;object-fit:contain;transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.slot.c .flat{transform:scale(1.3158)}
+.slot.c.hid .flat{opacity:0!important;transition-duration:220ms}
+.slot.out{opacity:0;pointer-events:none}
+.finder.qv .slot:not(.c){filter:blur(var(--blur));opacity:.3}
+
+.hero{position:absolute;z-index:20;left:50%;transform:translateX(-50%);opacity:0;transition:opacity 220ms ease;cursor:grab;touch-action:none}
+.hero.on{opacity:1}
+.hero.grab{cursor:grabbing}
+.hero canvas,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hero img{display:none;transform-style:preserve-3d}
+.hero.fallback img{display:block}
+.shadow{position:absolute;left:50%;bottom:4%;width:62%;height:7%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(13,13,13,.18),rgba(13,13,13,0));pointer-events:none}
+
+.info{display:flex;flex-direction:column;align-items:center;gap:12px;flex:none}
+.info .h1{transition:opacity 200ms,transform 200ms}
+.info .h1.swap{opacity:0;transform:translateY(6px)}
+
+.controls{padding-top:16px;flex:none}
+.pager{display:flex;align-items:center;gap:16px}
+.pager button{width:40px;height:40px;display:grid;place-items:center;border-radius:999px;transition:background-color 160ms}
+.pager button:hover:not(:disabled){background:var(--n200)}
+.pager button:disabled{cursor:default}.pager button:disabled path{stroke:var(--n200)} /* first / last shoe: no further in that direction */
+.pager svg{width:24px;height:24px}
+.idx{position:relative;width:120px;height:24px;touch-action:none;cursor:pointer} /* Carousel Progress (Figma, same as the landing carousels): 6px bar in a 24px touch area; drag the thumb or tap the track */
+.idx::before{content:"";position:absolute;left:0;right:0;top:9px;height:6px;border-radius:999px;background:var(--n200)}
+.idx i{position:absolute;top:9px;height:6px;left:0;border-radius:999px;background:var(--n900);transition:transform 300ms cubic-bezier(.22,1,.36,1)}
+.idx.drag i{transition:none}
+
+.fade{position:absolute;top:0;bottom:0;width:240px;z-index:2;pointer-events:none}
+.fade.l{left:0;background:linear-gradient(90deg,var(--n100),rgba(242,242,242,0))}
+.fade.r{right:0;background:linear-gradient(270deg,var(--n100),rgba(242,242,242,0))}
+/* where the mouse acts (Badge bold dark, same as the Zarapkhana rotate hint): centre shoe = rotate, side shoes = go there.
+   Side shoes also brighten + lift on hover. Touch: one chip under the centre shoe until the first drag. */
+.cue,.tchip{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;background:var(--n900);color:var(--n0);font:600 12px/1.4 var(--body);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 160ms}
+.cue{position:absolute;left:0;top:0;z-index:40}
+.cue.on,.tchip.on{opacity:1}
+.tchip{position:absolute;left:50%;bottom:0;z-index:25;transform:translateX(-50%);transition-duration:400ms}
+.slot{translate:0 0}
+@media (hover:hover) and (pointer:fine){.slot{transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease),filter var(--pdur) var(--ease),translate 220ms var(--ease)}.slot.hov{translate:0 -8px}.slot.hov .flat{opacity:1!important}}
+
+.fbtn{position:absolute;top:48px;right:48px;z-index:6;transition:opacity var(--pdur) var(--ease)}
+.finder.qv .fbtn{opacity:0;pointer-events:none}
+.fbtn svg{transition:transform var(--pdur) var(--ease),opacity 120ms}
+.fbtn .ic-x{position:absolute;opacity:0;transform:rotate(-90deg)}
+.finder.filters .fbtn .ic-f{opacity:0;transform:rotate(90deg)}
+.finder.filters .fbtn .ic-x{opacity:1;transform:none}
+
+/* quick view */
+.qvp{position:absolute;z-index:5;width:400px;padding:24px;display:flex;flex-direction:column;gap:24px;background:var(--n0);border-radius:16px;box-shadow:inset 0 0 0 1px var(--n200);opacity:0;visibility:hidden;transform:translateX(-24px);transition:opacity var(--pdur) var(--ease),transform var(--pdur) var(--ease),visibility 0s var(--pdur)}
+.finder.qv .qvp{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.qvh{display:flex;align-items:flex-start;gap:0}
+.qvh .tt{flex:1;display:flex;flex-direction:column;gap:4px}
+.sw{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-1px;padding:1px}
+.sw::-webkit-scrollbar{display:none}
+.sw button{flex:none;width:56px;height:56px;border-radius:4px;background:var(--n100) center/84% no-repeat;box-shadow:inset 0 0 0 1px var(--n200);transition:box-shadow 160ms}
+.sw button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--n900)}
+.sizes{display:flex;flex-direction:column;gap:8px}
+.sizes .lbl{color:var(--t3)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{height:32px;padding:4px 12px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--n200);transition:background-color 160ms,color 160ms}
+.opts button:hover{background:var(--n100)}
+.opts button[aria-pressed=true]{background:var(--n800);color:var(--tw);box-shadow:none;font-weight:600}
+.opts button:disabled{background:var(--n100);color:var(--t3);box-shadow:none;cursor:not-allowed}
+.acts{display:flex;flex-direction:column;gap:8px}
+.acts .row{display:flex;gap:8px}
+.acts .row .sbtn{flex:1}
+.heart path{transition:fill 160ms}
+.heart[aria-pressed=true] path{fill:var(--n900)}
+
+/* filter popover */
+.pop{position:absolute;top:96px;right:48px;z-index:5;width:420px;padding:24px;display:flex;flex-direction:column;gap:20px;background:var(--n0);border-radius:16px;box-shadow:inset 0 0 0 1px var(--n200);transform-origin:calc(100% - 18px) -48px;opacity:0;visibility:hidden;transform:scale(.96) translateY(-8px);transition:opacity var(--pdur) var(--ease),transform var(--pdur) var(--ease),visibility 0s var(--pdur)}
+.finder.filters .pop{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.sels{display:flex;flex-direction:column;gap:8px}
+.sel{display:flex;align-items:center;gap:16px;padding:12px 0;border-radius:8px;background:var(--n0)}
+.sel button{width:24px;height:24px;display:grid;place-items:center;border-radius:999px}
+.sel button:hover{background:var(--n100)}
+.sel svg{width:24px;height:24px}
+.sel .v{flex:1;text-align:center;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.sel .v .mm{color:var(--t2)}
+.sel .v .bs{transition:transform 200ms var(--ease),opacity 200ms}
+.ftr{display:flex;gap:8px}
+.ftr button{flex:1}
+
+/* motion tuning panel (test tool, not part of the section) */
+.tune{position:fixed;left:16px;bottom:16px;z-index:20;font:500 12px/1.4 var(--body)}
+.tune .box{margin-bottom:8px;width:280px;padding:16px;background:var(--n0);border-radius:16px;box-shadow:inset 0 0 0 1px var(--n200),0 8px 24px rgba(13,13,13,.08);display:none;flex-direction:column;gap:12px}
+.tune.open .box{display:flex}
+.tune label{display:grid;grid-template-columns:1fr auto;gap:4px 8px;color:var(--t2)}
+.tune label output{color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums}
+.tune input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--n800)}
+.tune select{grid-column:1/-1;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--n200);background:var(--n0);color:var(--t1)}
+.tune .chk{display:flex;align-items:center;gap:8px;color:var(--t1)}
+.tune .pbtn,.tune .sbtn{height:36px;padding:8px 16px}
+.tune .note{color:var(--t3)}
+
+@media (max-width:767px){
+  .finder{height:100vh;height:100svh;min-height:700px;padding:40px 0 32px;gap:32px;justify-content:flex-start}
+  .finder .stage{margin-top:120px}
+  .h1{font-size:24px}
+  .info{position:relative;z-index:3;padding:0 16px;text-align:center}
+  .fade{width:64px}
+  .fbtn{top:16px;right:16px}
+  .finder.qv .slot:not(.c){filter:none;opacity:1}
+  /* quick view: sheet sits at the bottom, no overlay; the selected boot lifts into the space above it (Figma Mobile / Opened) */
+  .qvp{left:16px!important;right:16px;top:auto!important;bottom:16px;width:auto;max-width:400px;margin:0 auto;z-index:6;transform:translateY(16px)}
+  .finder.qv .qvp{transform:none}
+  .stage{transition:transform var(--pdur) var(--ease)}
+  .finder.qv .stage{transform:translateY(calc(-1 * var(--lift,0px)))}
+  .pop{top:64px;left:16px;right:16px;width:auto;transform-origin:calc(100% - 18px) -32px}
+  .tune .box{width:calc(100vw - 32px)}
+}
+/* all-3D carousel: one canvas draws every shoe over its slot; the slots keep the CSS motion */
+.c3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+/* background shoes have their own layer, so quick view can blur them like the design (not fade them to ghosts) */
+.finder.qv .c3dbg{filter:blur(var(--blur));opacity:.3}
+@media (max-width:767px){.finder.qv .c3dbg{filter:none;opacity:1}}
+.f3d .slot.m3d .flat{visibility:hidden}
+.f3d .hero .shadow,.f3d .hero canvas{display:none}
+.slot::after{content:"";position:absolute;left:50%;bottom:9%;width:46%;height:6%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(13,13,13,.16),rgba(13,13,13,0));opacity:0;transition:opacity var(--dur) var(--ease),width var(--dur) var(--ease),bottom var(--dur) var(--ease)}
+.f3d .slot.m3d::after{opacity:1}
+.f3d .slot.c::after{width:62%;bottom:4%}
+/* embedded in the landing page: no test panel */
+html.embed .tune{display:none}
+@media (prefers-reduced-motion:reduce){
+  :root{--dur:1ms;--pdur:1ms}
+}
+</style>
+</head>
+<body>
+
+<section class="finder" id="finder" aria-label="ფეხსაცმლის მძებნელი">
+  <button class="ibtn md fbtn" id="fbtn" aria-label="ფილტრი" aria-expanded="false">
+    <svg class="ic-f" viewBox="0 0 24 24" fill="none"><path d="M4 21V14M4 10V3M12 21V12M12 8V3M20 21V16M20 12V3M1 14H7M9 8H15M17 16H23" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="ic-x" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6L18 18" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="stage blurgrp" id="stage">
+    <div class="hero" id="hero" tabindex="0" aria-label="მოატრიალე ფეხსაცმელი, დააჭირე დეტალებისთვის">
+      <div class="shadow"></div>
+      <canvas id="cv"></canvas>
+      <img id="heroImg" alt="">
+    </div>
+  </div>
+
+  <div class="info blurgrp">
+    <h2 class="h1" id="name">PHANTOM 6 PRO</h2>
+    <span class="cr hint" id="price">დააჭირეთ ბუცს დეტალების სანახავად</span>
+  </div>
+
+  <div class="controls blurgrp">
+    <div class="pager">
+      <button id="prev" aria-label="წინა"><svg viewBox="0 0 24 24" fill="none"><path d="M15 18L9 12L15 6" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="idx" id="idx" role="img" aria-label="1 / 7"><i></i></span>
+      <button id="next" aria-label="შემდეგი"><svg viewBox="0 0 24 24" fill="none"><path d="M9 18L15 12L9 6" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+
+  <canvas class="c3d c3dbg blurgrp" id="c3dbg" aria-hidden="true"></canvas>
+  <canvas class="c3d blurgrp" id="c3d" aria-hidden="true"></canvas>
+  <div class="fade l"></div><div class="fade r"></div>
+
+  <div class="qvp" id="qvp" role="dialog" aria-label="სწრაფი ნახვა">
+    <div class="qvh">
+      <div class="tt"><span class="h1m" id="qName">PHANTOM 6 PRO</span><span class="blgs" id="qPrice">545.00 ₾</span></div>
+      <button class="ibtn md" id="qClose" aria-label="დახურვა"><svg viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6L18 18" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="sw" id="sw" aria-label="ფერი"></div>
+    <div class="sizes">
+      <span class="cm lbl">ზომა (EU)</span>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="acts">
+      <button class="pbtn btxt">ახლავე ყიდვა</button>
+      <div class="row">
+        <button class="sbtn btxt">კალათაში დამატება</button>
+        <button class="ibtn lg heart" id="heart" aria-label="შენახვა" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z" fill="none" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pop" id="pop" role="dialog" aria-label="ფილტრი">
+    <h3 class="h3">ფილტრი</h3>
+    <div class="sels" id="sels"></div>
+    <div class="ftr">
+      <button class="sbtn btxt" id="clear">გასუფთავება</button>
+      <button class="pbtn btxt" id="apply">ნახე 7 წყვილი</button>
+    </div>
+  </div>
+</section>
+
+<aside class="tune" id="tune">
+  <div class="box" id="tbox">
+    <label>ცენტრისკენ გადასვლა <output id="oDur">600 ms</output><input type="range" id="iDur" min="150" max="1400" step="50" value="600"></label>
+    <label>ეიზინგი<select id="iEase">
+      <option value="cubic-bezier(.22,1,.36,1)">Smooth out</option>
+      <option value="cubic-bezier(.4,0,.2,1)">Standard</option>
+      <option value="cubic-bezier(.2,.9,.1,1)">Snappy</option>
+      <option value="cubic-bezier(.34,1.56,.64,1)">Overshoot</option>
+      <option value="linear">Linear</option>
+    </select></label>
+    <label>პანელები <output id="oP">320 ms</output><input type="range" id="iP" min="100" max="800" step="20" value="320"></label>
+    <label>ბლური <output id="oB">16 px</output><input type="range" id="iB" min="0" max="32" step="1" value="16"></label>
+    <label>დახრა (არჩეული) <output id="oT">25°</output><input type="range" id="iT" min="0" max="45" step="1" value="25"></label>
+    <label>ავტო-ბრუნვა <output id="oS">20°/s</output><input type="range" id="iS" min="0" max="90" step="5" value="20"></label>
+    <div style="display:flex;gap:8px"><button class="sbtn btxt" id="tReset">Reset</button><button class="pbtn btxt" id="tCopy">Copy values</button></div>
+    <span class="note">ტესტის ხელსაწყო — სექციის ნაწილი არ არის. ← → ისრები, Esc ხურავს.</span>
+  </div>
+  <button class="sbtn btxt" id="tTog" aria-expanded="false">Motion</button>
+</aside>
+
+<script type="module">
+{
+const $=s=>document.querySelector(s);
+if(location.hash==='#embed')document.documentElement.classList.add('embed');
+const F=$('#finder'),stage=$('#stage'),hero=$('#hero'),heroImg=$('#heroImg');
+// Sample data: seven boots, each with its own 3D model and colourways
+const GLB_BLOBS=['/_blob/0e9bf8d35d4b59f655170b84343e80c6','/_blob/010d55ad3c2111aa2e4f491e0c84321b','/_blob/3ae4f31e0f0dc9cd2314ae0594769d62','/_blob/4b3b922db7115e2242a1c2fe5b3286b7','/_blob/95f8005dbcd5c979e04311d3be9b6af8','/_blob/984356a3c4cec7b76d12bb2a868f3d5b','/_blob/858d1b7338f978f8c35b7a616e680eb4'];
+const shoes=[
+  {n:'PHANTOM 6 PRO',p:545,c:'შავი / ვოლტი',sp:'ფეხბურთი',lv:'Pro'},
+  {n:'PREDATOR ELITE FG',p:619,c:'თეთრი / წითელი',sp:'ფეხბურთი',lv:'Pro'},
+  {n:'MERCURIAL VAPOR 16 IC',p:289,c:'ლურჯი',sp:'ფუტსალი',lv:'Academy'},
+  {n:'MERCURIAL SUPERFLY 10',p:689,c:'ვარდისფერი',sp:'ფეხბურთი',lv:'Pro'},
+  {n:'COPA PURE 3 ELITE',p:579,c:'თეთრი',sp:'ფეხბურთი',lv:'Pro'},
+  {n:'FUTURE 8 MATCH',p:319,c:'ნარინჯისფერი',sp:'ფეხბურთი',lv:'Academy'},
+  {n:'TIEMPO LEGEND 10 IC',p:269,c:'მწვანე',sp:'ფუტსალი',lv:'Academy'}
+].map((s,i)=>({...s,i,flat:`img/flat${i+1}.webp`,sel:`img/sel${i+1}.webp`,ci:0}));
+// colourways of each shoe (only one photographed / modelled per shoe so far)
+const CW=[ // [Georgian colour name] for the 2 extra colourways of each shoe (photos + models made on Higgsfield)
+  ['თეთრი / ვოლტი','წითელი / შავი'],['შავი / ოქრო','მუქი ლურჯი / თეთრი'],['შავი / თეთრი','ვოლტი / შავი'],
+  ['ლურჯი / იისფერი','თეთრი / ოქრო'],['შავი / წითელი','ცისფერი'],['იისფერი / ფირუზისფერი'],[]];
+shoes.forEach(s=>{s.cw=[{c:s.c,flat:s.flat,glb:0},...CW[s.i].map((c,k)=>({c,flat:`img/cw${s.i+1}-${k+1}.png`,glb:k+1}))]});
+const money=s=>s.p.toFixed(2)+' ₾';
+// per-shoe models: local files in dev, artifact assets when published
+const LOCAL_MODELS=location.hostname==='localhost'||location.hostname.endsWith('.vercel.app');
+const GLB=LOCAL_MODELS?shoes.map((s,i)=>`models/shoe${i+1}.glb`):GLB_BLOBS;
+const CW_BLOBS=[['/_blob/1072f315c3a3782b1763112729b3a6df','/_blob/06307b05599cbf293071efb3d88b2b70'],['/_blob/dcf4020cd909aab25238410f10092bca','/_blob/60172e0292fae4775e775ebab3f0bfe6'],['/_blob/42f7339b4a8d2a30aa045ef223616e8b','/_blob/4bcb0886428f9abb041f4bb029f8c9b0'],['/_blob/f03f0d07149a3846fafd67e669264443','/_blob/5ae86441acc44b8802c53e23f0b435db'],['/_blob/654dbf2f59f5a4878320bc7669a6f720','/_blob/fa451127700ea5819ad7c36817f6aabb'],['/_blob/2a1bd4d055cb243969c75c3a3150e886'],[]]; // CW_BLOBS[i][k-1]: shoe i, extra colourway k
+const glbOf=(s,k)=>k===0?GLB[s.i]:(LOCAL_MODELS?`models/shoe${s.i+1}-${k}.glb`:CW_BLOBS[s.i][k-1]);
+const sizes=[['40'],['40.5'],['41'],['42'],['42.5'],['43'],['44',1],['45']];
+const filt={sp:{l:'სპორტი',o:['ყველა','ფეხბურთი','ფუტსალი'],v:0},lv:{l:'დონე',o:['ყველა','Pro','Academy'],v:0}};
+
+// layout per breakpoint: x centre offsets, scale vs 560×420, image opacity
+const L={d:{X:[0,470,760,970,1150],S:[1,300/560,200/560,140/560,100/560],O:[1,.8,.55,.3,0],pad:24},
+         m:{X:[0,236,436,600],S:[320/560,200/560,140/560,100/560],O:[1,.8,0,0],pad:0}};
+const mq=matchMedia('(max-width:767px)');
+let list=shoes.slice(),cur=3,prevOff={},k=1;
+
+// build slots
+const slots=shoes.map(s=>{const d=document.createElement('div');d.className='slot';
+  d.innerHTML=`<img class="flat" src="${s.flat}" alt="">`;d.onclick=e=>{if(dragMoved)return;const p=list.indexOf(s);if(p>=0&&p!==cur)go(p)};
+  stage.insertBefore(d,hero);return d});
+
+function cfg(){return mq.matches?L.m:L.d}
+function layout(jumpAll){
+  const C=cfg();k=mq.matches?1:Math.max(.55,Math.min(1,F.clientWidth/1920));
+  stage.style.height=(mq.matches?264:468*k)+'px';
+  const n=list.length;
+  shoes.forEach((s,i)=>{
+    const el=slots[i],p=list.indexOf(s);
+    if(p<0){el.classList.add('out');el.style.opacity=0;return}
+    el.classList.remove('out');
+    const off=p-cur; // bounded carousel (user): no wrap-around — shoes before the first / after the last simply aren't there
+    prevOff[i]=off;
+    const aa=Math.min(Math.abs(off),C.X.length-1),sg=Math.sign(off)||1;
+    el.classList.toggle('jump',!!jumpAll);el.style.bottom=C.pad*k+'px';
+    el.style.transform=`translateX(${C.X[aa]*sg*k}px) scale(${C.S[aa]*k})`;
+    el.style.opacity='';el.querySelector('.flat').style.opacity=C.O[aa];
+    el.classList.toggle('c',off===0);el.style.zIndex=10-aa;
+    if(jumpAll){el.offsetWidth;el.classList.remove('jump')}
+  });
+  const w=560*C.S[0]*k,h=420*C.S[0]*k;
+  Object.assign(hero.style,{width:w+'px',height:h+'px',bottom:C.pad*k+'px'});
+  {const ix=$('#idx'),th=ix.firstElementChild,tw=ix.clientWidth||120,w=tw/n;th.style.width=w+'px';th.style.transform=`translateX(${(tw-w)*(n>1?cur/(n-1):0)}px)`;ix.setAttribute('aria-label',`${cur+1} / ${n}`);}
+  $('#prev').disabled=cur<=0;$('#next').disabled=cur>=n-1; // ends: the arrow towards the edge is disabled
+  if(F.classList.contains('qv')&&jumpAll)placeQV(); // only re-anchor on resize, not when changing shoe
+}
+
+// ---------- 3D / fallback hero ----------
+let R=null,angle=0,tiltT=25,spinSpd=20,heroTimer=0,w=0,spinHold=0;
+const cs=getComputedStyle(document.documentElement);
+const ms=v=>parseFloat(cs.getPropertyValue(v))||0;
+function durMs(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur'))}
+function showHero(){
+  const s=list[cur];
+  if(R){clearTimeout(heroTimer);slots.forEach(e=>e.classList.remove('hid'));angle=R.angOf(s.i);w=R.velOf(s.i);spinHold=performance.now()+durMs()*.45;hero.classList.add('on');drawStrip();return}
+  clearTimeout(heroTimer);
+  hero.classList.remove('on');slots.forEach(e=>e.classList.remove('hid'));
+  heroTimer=setTimeout(()=>{
+    angle=0;
+    heroImg.src=s.sel; // image fallback only: the 3D path returned above
+    hero.classList.add('on');
+    const el=slots[s.i];el.classList.add('hid');
+    drawStrip();
+  },durMs()*.85);
+}
+function go(p){
+  const n=list.length;p=Math.max(0,Math.min(n-1,p));if(p===cur)return;
+  cur=p;layout();showHero();
+  const nm=$('#name');nm.classList.add('swap');setTimeout(()=>{nm.textContent=list[cur].n;nm.classList.remove('swap')},200);
+  renderQV();
+  // touch screens have no hover: fetch the centred boot's other colours once it has rested 600ms
+  clearTimeout(go.pf);go.pf=setTimeout(()=>{if(R&&R.prefetch)R.prefetch(list[cur])},600);
+}
+
+function drawStrip(){
+  const a=((Math.round(angle)%360)+360)%360;
+  if(!R){heroImg.style.transform=`rotateY(${a}deg)`}
+}
+
+// drag on hero = rotate; tap = quick view; drag elsewhere on stage = swipe
+let dragMoved=false,hx=0,vel=0,heroDown=false,lastT=0;
+hero.addEventListener('pointerdown',e=>{heroDown=true;dragMoved=false;hx=e.clientX;vel=0;lastT=performance.now();hero.setPointerCapture(e.pointerId);hero.classList.add('grab');e.stopPropagation()});
+hero.addEventListener('pointermove',e=>{if(!heroDown)return;const dx=e.clientX-hx;if(Math.abs(dx)>3)dragMoved=true;const now=performance.now();angle+=dx*.6;vel=dx*.6/Math.max(1,now-lastT)*1000;lastT=now;hx=e.clientX;drawStrip()});
+hero.addEventListener('pointerup',e=>{heroDown=false;if(dragMoved)w=vel;hero.classList.remove('grab');if(!dragMoved)openQV();setTimeout(()=>dragMoved=false,0)});
+hero.addEventListener('pointerenter',()=>{if(R&&R.prefetch)R.prefetch(list[cur])});
+hero.addEventListener('pointerdown',()=>{if(R&&R.prefetch)R.prefetch(list[cur])},{passive:true}); // touch: start fetching on the tap that opens quick view
+hero.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openQV()}});
+let sx=null;
+stage.addEventListener('pointerdown',e=>{sx=e.clientX;dragMoved=false});
+stage.addEventListener('pointermove',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>8)dragMoved=true});
+stage.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50&&!F.classList.contains('qv'))go(cur+(dx<0?1:-1),dx<0?1:-1)});
+
+$('#prev').onclick=()=>go(cur-1,-1);$('#next').onclick=()=>go(cur+1,1);
+// Carousel Progress: drag the thumb (or tap the track) to move through the shoes
+{const ix=$('#idx');let grab=0;const at=e=>{const r=ix.getBoundingClientRect(),n=list.length,w=r.width/n,room=r.width-w,t=Math.min(1,Math.max(0,(e.clientX-r.left-grab)/(room||1)));const i=Math.round(t*(n-1));if(i!==cur)go(i);ix.firstElementChild.style.transform=`translateX(${t*room}px)`;};
+ ix.addEventListener('pointerdown',e=>{const r=ix.getBoundingClientRect(),n=list.length,w=r.width/n,x=(r.width-w)*(n>1?cur/(n-1):0),p=e.clientX-r.left;grab=p>=x&&p<=x+w?p-x:w/2;ix.setPointerCapture(e.pointerId);ix.classList.add('drag');at(e);});
+ ix.addEventListener('pointermove',e=>{if(ix.classList.contains('drag'))at(e);});
+ const end=()=>{if(!ix.classList.contains('drag'))return;ix.classList.remove('drag');layout();};ix.addEventListener('pointerup',end);ix.addEventListener('pointercancel',end);}
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,select'))return;
+  if(e.key==='Escape'){closeQV();closeFilters()}
+  else if(e.key==='ArrowRight'&&!F.classList.contains('filters'))go(cur+1,1);
+  else if(e.key==='ArrowLeft'&&!F.classList.contains('filters'))go(cur-1,-1);
+});
+
+// ---------- hover cues: rotate vs go to another shoe ----------
+{const fineP=matchMedia('(hover:hover) and (pointer:fine)').matches;
+ if(fineP){const cue=document.createElement('span');cue.className='cue';cue.setAttribute('aria-hidden','true');F.append(cue);
+  const off=()=>cue.classList.remove('on');
+  const show=(e,t)=>{const fr=F.getBoundingClientRect();if(cue.textContent!==t)cue.textContent=t;cue.style.transform=`translate(${e.clientX-fr.left+16}px,${e.clientY-fr.top+16}px)`;cue.classList.add('on')};
+  hero.addEventListener('pointermove',e=>{if(heroDown||F.classList.contains('qv')||F.classList.contains('filters'))return off();show(e,'↻ ატრიალე')});
+  hero.addEventListener('pointerleave',off);hero.addEventListener('pointerdown',off);
+  slots.forEach((el,i)=>{
+   el.addEventListener('pointermove',e=>{const o=prevOff[i];if(el.classList.contains('c')||Math.abs(o)!==1||F.classList.contains('qv')||F.classList.contains('filters')){el.classList.remove('hov');return off()}el.classList.add('hov');show(e,o>0?'შემდეგი →':'← წინა')});
+   el.addEventListener('pointerleave',()=>{el.classList.remove('hov');off()});el.addEventListener('click',()=>{el.classList.remove('hov');off()});});
+  stage.addEventListener('pointerleave',off);
+ } else if(sessionStorage.getItem('hubsRot')!=='1'){ // touch: one chip under the centre shoe until the first drag
+  const ch=document.createElement('span');ch.className='tchip';ch.setAttribute('aria-hidden','true');ch.textContent='↔ გადაატრიალე';stage.append(ch);setTimeout(()=>ch.classList.add('on'),1200);
+  hero.addEventListener('pointermove',()=>{if(heroDown&&dragMoved){ch.classList.remove('on');sessionStorage.setItem('hubsRot','1')}});
+ }}
+
+// ---------- quick view ----------
+const qvp=$('#qvp');
+function placeQV(){
+  if(mq.matches){qvp.style.left='';qvp.style.top='';
+    // lift the stage so the boot is centred in the space above the sheet
+    const st=hero.parentElement.closest('.stage')||hero.offsetParent,bootTop=st.offsetTop+hero.offsetTop,bootH=hero.offsetHeight,sheetTop=F.clientHeight-16-qvp.offsetHeight;
+    F.style.setProperty('--lift',Math.max(0,bootTop-Math.max(16,(sheetTop-bootH)/2))+'px');return}
+  const fr=F.getBoundingClientRect(),hr=hero.getBoundingClientRect();
+  const left=Math.min(hr.right-fr.left+24,fr.width-400-24);
+  qvp.style.left=left+'px';
+  qvp.style.top=Math.max(16,hr.top-fr.top+hr.height/2-qvp.offsetHeight/2)+'px';
+}
+function renderQV(){
+  const s=list[cur];$('#qName').textContent=s.n;$('#qPrice').textContent=money(s);
+  $('#sw').innerHTML=s.cw.map((x,i)=>`<button aria-pressed="${i===s.ci}" aria-label="${x.c}" title="${x.c}" data-c="${i}" style="background-image:url('${x.flat}')"></button>`).join('');
+}
+$('#sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=list[cur];s.ci=+b.dataset.c;renderQV();if(R&&R.colour)R.colour(s)}); // picks a colour of this shoe; the carousel stays put
+let sizeSel='42';
+function renderSizes(){const h=sizes.map(([v,d])=>`<button class="cm" ${d?'disabled':''} aria-pressed="${v===sizeSel}">${v}</button>`).join('');$('#opts').innerHTML=h}
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){sizeSel=b.textContent;renderSizes()}});
+$('#heart').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+function openQV(){if(F.classList.contains('filters'))return;renderQV();if(R&&R.prefetch)R.prefetch(list[cur]);F.classList.add('qv');placeQV();$('#qClose').focus({preventScroll:true})}
+function closeQV(){if(!F.classList.contains('qv'))return;F.classList.remove('qv');hero.focus({preventScroll:true})}
+$('#qClose').onclick=closeQV;
+F.addEventListener('pointerdown',e=>{if(F.classList.contains('qv')&&!e.target.closest('.qvp,.hero,.slot.c'))closeQV()});
+
+// ---------- filters ----------
+const fbtn=$('#fbtn');
+function count(){return shoes.filter(s=>(filt.sp.v===0||s.sp===filt.sp.o[filt.sp.v])&&(filt.lv.v===0||s.lv===filt.lv.o[filt.lv.v])).length}
+function renderSels(){
+  $('#sels').innerHTML=Object.entries(filt).map(([key,f])=>`<div class="sel" data-k="${key}">
+    <button data-d="-1" aria-label="წინა"><svg viewBox="0 0 24 24" fill="none"><path d="M15 18L9 12L15 6" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="v"><span class="mm">${f.l}</span><span class="bs">${f.o[f.v]}</span></div>
+    <button data-d="1" aria-label="შემდეგი"><svg viewBox="0 0 24 24" fill="none"><path d="M9 18L15 12L9 6" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`).join('');
+  const n=count();$('#apply').textContent=`ნახე ${n} წყვილი`;$('#apply').disabled=n===0;
+}
+$('#sels').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const row=b.closest('.sel'),f=filt[row.dataset.k],d=+b.dataset.d;
+  f.v=(f.v+d+f.o.length)%f.o.length;
+  const v=row.querySelector('.bs');
+  v.style.transition='none';v.style.transform=`translateX(${d*16}px)`;v.style.opacity=0;v.offsetWidth;v.style.transition='';
+  v.textContent=f.o[f.v];v.style.transform='';v.style.opacity='';
+  const n=count();$('#apply').textContent=`ნახე ${n} წყვილი`;$('#apply').disabled=n===0;
+});
+function openFilters(){closeQV();F.classList.add('filters');fbtn.setAttribute('aria-expanded','true');fbtn.setAttribute('aria-label','ფილტრის დახურვა')}
+function closeFilters(){if(!F.classList.contains('filters'))return;F.classList.remove('filters');fbtn.setAttribute('aria-expanded','false');fbtn.setAttribute('aria-label','ფილტრი')}
+fbtn.onclick=()=>F.classList.contains('filters')?closeFilters():openFilters();
+$('#clear').onclick=()=>{filt.sp.v=0;filt.lv.v=0;renderSels()};
+$('#apply').onclick=()=>{
+  const was=list[cur];
+  list=shoes.filter(s=>(filt.sp.v===0||s.sp===filt.sp.o[filt.sp.v])&&(filt.lv.v===0||s.lv===filt.lv.o[filt.lv.v]));
+  cur=Math.max(0,list.indexOf(was));if(list.indexOf(was)<0)cur=Math.floor((list.length-1)/2);
+  closeFilters();prevOff={};layout(false);showHero();$('#name').textContent=list[cur].n;renderQV(); // name + quick view follow the new centre shoe
+};
+
+// ---------- motion tuning ----------
+const root=document.documentElement.style;
+const T={dur:600,ease:'cubic-bezier(.22,1,.36,1)',panel:320,blur:16,tilt:25,spin:20};
+const D={...T};
+function applyT(){
+  root.setProperty('--dur',T.dur+'ms');root.setProperty('--ease',T.ease);root.setProperty('--pdur',T.panel+'ms');root.setProperty('--blur',T.blur+'px');
+  tiltT=T.tilt;spinSpd=T.spin;
+  $('#oDur').value=T.dur+' ms';$('#oP').value=T.panel+' ms';$('#oB').value=T.blur+' px';$('#oT').value=T.tilt+'°';$('#oS').value=T.spin+'°/s';
+  $('#iDur').value=T.dur;$('#iEase').value=T.ease;$('#iP').value=T.panel;$('#iB').value=T.blur;$('#iT').value=T.tilt;$('#iS').value=T.spin;
+  try{localStorage.setItem('hubs-finder-motion',JSON.stringify(T))}catch(e){}
+}
+try{Object.assign(T,JSON.parse(localStorage.getItem('hubs-finder-motion')||'{}'))}catch(e){}
+[['iDur','dur'],['iP','panel'],['iB','blur'],['iT','tilt'],['iS','spin']].forEach(([id,key])=>$('#'+id).addEventListener('input',e=>{T[key]=+e.target.value;applyT()}));
+$('#iEase').addEventListener('change',e=>{T.ease=e.target.value;applyT()});
+$('#tReset').onclick=()=>{Object.assign(T,D);applyT()};
+$('#tCopy').onclick=async e=>{const b=e.currentTarget;const txt=`Carousel: ${T.dur}ms ${T.ease}\nPanels: ${T.panel}ms\nBlur: ${T.blur}px\nSelected tilt: ${T.tilt}°\nAuto-spin: ${T.spin}°/s`;try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(_){b.textContent='Copy blocked'}setTimeout(()=>b.textContent='Copy values',1400)};
+$('#tTog').onclick=e=>{const o=$('#tune').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)T.spin=0;
+applyT();
+
+// ---------- init ----------
+renderSels();renderSizes();$('#name').textContent=list[cur].n;
+layout(true);
+mq.addEventListener('change',()=>{layout(true);closeQV()});
+new ResizeObserver(()=>layout(true)).observe(F);
+showHero();
+
+// spin loop (shared by 3D and image fallback)
+// spin: one angular velocity (deg/s) that always eases toward its target, so starting,
+// stopping and letting go after a drag never jump
+let last=performance.now();
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(heroDown)w=0;
+  else{
+    const target=hero.classList.contains('on')&&now>spinHold?spinSpd:0;
+    // a fling slows down quicker than the idle spin speeds up
+    w+=(target-w)*(1-Math.pow(Math.abs(w)>target+30?.05:.3,dt));
+    if(Math.abs(w)>.05){angle+=w*dt;drawStrip()}
+  }
+  if(R)R.frame(dt);
+  // pause while the finder is scrolled out of view or the tab is hidden: the 3D pass renders twice a frame
+  if(!onScreen||document.hidden){running=false;return}
+  requestAnimationFrame(tick);
+}
+let onScreen=true,running=true;
+const wake=()=>{if(running||!onScreen||document.hidden)return;running=true;last=performance.now();requestAnimationFrame(tick)};
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{onScreen=es[es.length-1].isIntersecting;wake()},{rootMargin:'200px'}).observe(F);
+document.addEventListener('visibilitychange',wake);
+requestAnimationFrame(tick);
+
+// load three.js + GLB; every shoe in the carousel is drawn in 3D. On any failure keep the image fallback.
+(async()=>{
+  hero.classList.add('fallback');
+  try{
+    const THREE=await import('three');
+    const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+    const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+    const canvas=$('#c3d'),bg=$('#c3dbg'),bctx=bg.getContext('2d');
+    const depthMat=new THREE.MeshBasicMaterial({colorWrite:false}); // writes depth only
+    const ren=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+    ren.setPixelRatio(Math.min(mq.matches?1.5:2,devicePixelRatio));ren.outputColorSpace=THREE.SRGBColorSpace;
+    ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
+    const scene=new THREE.Scene();
+    const pm=new THREE.PMREMGenerator(ren);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+    const key=new THREE.DirectionalLight(0xffffff,1.4);key.position.set(2,4,3);scene.add(key);
+    // camera in pixel units: at z=0 one world unit = one CSS pixel of the finder
+    const FOV=12,cam=new THREE.PerspectiveCamera(FOV,1,10,20000);
+    // one model per shoe, generated from its own photo (Higgsfield / Meshy v7), so the 3D boot matches the image
+    const loader=new GLTFLoader();
+    const inst=shoes.map(s=>{
+      const wrap=new THREE.Group();
+      const tilt=new THREE.Group();tilt.add(wrap);
+      const spin=new THREE.Group();spin.add(tilt);
+      const view=new THREE.Group();view.add(spin);view.rotation.x=.08; // the old hero camera looked down ~5°
+      const pos=new THREE.Group();pos.add(view);scene.add(pos);
+      const it={s,pos,spin,tilt,mats:[],ang:0,v:0,home:0,tl:0,tv:0,wasC:false,op:-1,ready:false};
+      pos.visible=false;
+      it.wrap=wrap;it.k=0;
+      loadModel(it,0);
+      return it;
+    });
+    // each colourway is parsed once and kept, so switching back and forth is instant
+    function prep(it,k){
+      it.hs=it.hs||[];
+      if(!it.hs[k])it.hs[k]=loader.loadAsync(glbOf(it.s,k)).then(g=>{
+        const m=g.scene;const box=new THREE.Box3().setFromObject(m),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
+        const hg=new THREE.Group();m.position.sub(c);hg.add(m);hg.userData.base=2/Math.max(sz.x,sz.y,sz.z);hg.scale.setScalar(hg.userData.base);hg.userData.mats=[];
+        // depth pre-pass: a faded boot shows only its front surface, never its own inside or far side
+        const meshes=[];m.traverse(o=>{if(o.isMesh)meshes.push(o)});
+        meshes.forEach(o=>{o.material.transparent=true;hg.userData.mats.push(o.material);const d=new THREE.Mesh(o.geometry,depthMat);d.renderOrder=-1;o.add(d)});
+        return hg;
+      }).catch(e=>{it.hs[k]=null;console.warn('shoe model failed',it.s.n,k,e);throw e});
+      return it.hs[k];
+    }
+    function loadModel(it,k){
+      it.want=k;
+      return prep(it,k).then(hg=>{
+        if(it.want!==k||it.cur===hg)return; // user picked another colour meanwhile
+        // colour change: swap the boot in place (same pose), then a short 160ms settle — no cross-fade
+        if(it.cur)it.wrap.remove(it.cur);
+        it.wrap.add(hg);it.cur=hg;it.mats=hg.userData.mats;it.op=-1;
+        if(it.ready)it.pop=0;
+        it.ready=true;it.k=k;slots[it.s.i].classList.add('m3d');
+      }).catch(()=>{});
+    }
+    let W=0,H=0;
+    function size(){const w=F.clientWidth,h=F.clientHeight;if(w===W&&h===H)return;W=w;H=h;ren.setSize(W,H,false);bg.width=canvas.width;bg.height=canvas.height;cam.aspect=W/H;cam.position.set(0,0,(H/2)/Math.tan(THREE.MathUtils.degToRad(FOV/2)));cam.lookAt(0,0,0);cam.updateProjectionMatrix()}
+    R={
+      colour(s){const it=inst[s.i];if(it.k!==s.ci||it.want!==s.ci)loadModel(it,s.ci)},
+      prefetch(s){const it=inst[s.i];for(let k=1;k<s.cw.length;k++)prep(it,k).catch(()=>{})}, // fetch the other colourways before the user picks one
+      angOf(i){return inst[i].ang},velOf(i){return inst[i].v},
+      frame(dt){
+        size();
+        const fr=F.getBoundingClientRect(),cs=list[cur],qv=F.classList.contains('qv');
+        // critically damped springs, settling in about one carousel move
+        const om=5200/Math.max(150,durMs()),om2=om*om;
+        for(const it of inst){
+          const el=slots[it.s.i],flat=el.firstElementChild;
+          // quick view dims the background through its layer (CSS), so ignore the slot's own dimming there
+          const op=+getComputedStyle(flat).opacity*(qv?1:+getComputedStyle(el).opacity);
+          it.show=it.ready&&op>.01;if(!it.show)continue;
+          const r=flat.getBoundingClientRect();
+          const isC=it.s===cs;
+          // follow the slot: centre x, a little below centre y, shoe length = 70% of the image box
+          it.pos.position.set(r.left-fr.left+r.width/2-W/2,H/2-(r.top-fr.top+r.height*.56),0);
+          it.pos.scale.setScalar(.35*r.width);
+          if(isC){it.ang=angle;it.v=w}
+          else{
+            if(it.wasC){ // just left the centre: keep turning the way it was going, settle on the nearest side view
+              const fwd=((360-it.ang%360)%360+360)%360;it.home=it.v>=0?(fwd<200?it.ang+fwd:it.ang-(360-fwd)):(360-fwd<200?it.ang-(360-fwd):it.ang+fwd);
+            }
+            it.v+=(om2*(it.home-it.ang)-2*om*it.v)*dt;it.ang+=it.v*dt;
+          }
+          it.wasC=isC;
+          it.tv+=(om2*((isC?tiltT:0)-it.tl)-2*om*it.tv)*dt;it.tl+=it.tv*dt;
+          it.spin.rotation.y=THREE.MathUtils.degToRad(it.ang);it.tilt.rotation.z=THREE.MathUtils.degToRad(it.tl);
+          if(it.pop!=null&&!matchMedia('(prefers-reduced-motion:reduce)').matches){ // colour swap settle: 96% -> 100% in 160ms
+            it.pop=Math.min(1,it.pop+dt/.16);const e=1-(1-it.pop)**3;it.cur.scale.setScalar(it.cur.userData.base*(.96+.04*e));if(it.pop>=1)it.pop=null;
+          }else it.pop=null;
+          if(Math.abs(op-it.op)>.003){it.mats.forEach(m=>{m.opacity=op});it.op=op}
+        }
+        // pass 1: background boots -> copied to the background layer; pass 2: the selected boot
+        for(const it of inst)it.pos.visible=it.show&&it.s!==cs;
+        ren.render(scene,cam);bctx.clearRect(0,0,bg.width,bg.height);bctx.drawImage(canvas,0,0);
+        for(const it of inst)it.pos.visible=it.show&&it.s===cs;
+        ren.render(scene,cam);
+      }};
+    hero.classList.remove('fallback');F.classList.add('f3d');layout();showHero();setTimeout(()=>R&&R.prefetch(list[cur]),1500); // first boot's colours, after the line-up has loaded
+  }catch(err){console.warn('3D unavailable, using image fallback',err);R=null;F.classList.remove('f3d');showHero()}
+})();
+
+}
+</script>
+</body>
+</html>
