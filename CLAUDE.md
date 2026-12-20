@@ -22,19 +22,19 @@ Strategy: "Don't out-design Nike — out-trust Topsport". Premium, never discoun
 
 ## Workflow
 
-**Figma first → local testing → Vercel.**
+**Figma first → local testing → GitHub → Vercel (auto).**
 
 1. Design or change it in Figma (work in progress lives on the "🚧 Workspace" page).
 2. Build it in `landing/` and test at http://localhost:5174 (`.claude/launch.json` → "landing").
-3. Deploy: from `landing/` run `npx --yes vercel deploy --prod --yes` in the terminal (the Vercel login lives there). Preview-only link: `npx vercel deploy --yes`.
+3. Deploy = push to GitHub. The Vercel project is connected to the repo (root directory `landing`, production branch `main`): every push to `main` deploys to production, every other branch or pull request gets a preview URL. Commit and push only when the user asks; push from the user's terminal (Git Credential Manager). Do not deploy from the local folder with `vercel deploy` any more, except as a stop-gap the user asks for.
 4. Verify that the live files match local:
    `curl -s -H "Cache-Control: no-cache" "https://hubsge-landing.vercel.app/<file>?v=$RANDOM" | cmp - <file>`
    Also check that `/.env.local` returns 404.
 
 - Live review site: https://hubsge-landing.vercel.app (Vercel project `hubsge-landing`, team turin-turanbars-projects).
-- GitHub (private, for the developer handoff): https://github.com/Turin-Turanbar/hubsge — branch `main`. Contains `landing/`, `design-system/`, `README.md` (developer guide), `CLAUDE.md`. `docs/`, `sources/`, `archive/`, `.claude/`, `.env*` and `.vercel/` are git-ignored. Push changes after deploying to Vercel when the user asks; keep README.md in sync with behaviour changes.
+- GitHub (private, for the developer handoff): https://github.com/Turin-Turanbar/hubsge — branch `main`. Contains `landing/`, `design-system/`, `README.md` (developer guide), `CLAUDE.md`. `docs/`, `sources/`, `archive/`, `.claude/`, `.env*` and `.vercel/` are git-ignored. Pushing to `main` is what deploys the live site; keep README.md in sync with behaviour changes.
 - **Never commit, serve or share `landing/.env.local`** (it holds a Vercel token). It is in `.gitignore` and is never uploaded.
-- No Claude artifact copy of the site: the workflow is local + Vercel only.
+- No Claude artifact copy of the site: the workflow is local → GitHub → Vercel only.
 
 ## Folder structure
 

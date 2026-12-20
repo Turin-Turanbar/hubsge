@@ -21,6 +21,10 @@ npx http-server design-system -p 5175 -c-1  # design system reference → http:/
 
 Open `http://localhost:5174/zarapkhana/` for the collab page. External libraries load from CDNs (see *Dependencies*).
 
+## Deployment
+
+The Vercel project `hubsge-landing` is connected to this repository (root directory `landing`, no build step). Every push to `main` deploys to https://hubsge-landing.vercel.app; other branches and pull requests get their own preview URL. `design-system/` is not deployed.
+
 ---
 
 ## What is in here
