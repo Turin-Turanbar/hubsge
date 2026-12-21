@@ -300,17 +300,29 @@ const kits = [
   ['რაგბის სავარჯიშო მაისური - Macron', 219, 'shirt-navy', ['shirt-navy', 'shirt-hoops']],
   ['გულშემატკივრის მაისური - საქართველო', 129, 'tee-offwhite', ['tee-offwhite', 'singlet']],
 ];
+// Real hubs.ge products with store photos (people and products): [name, price, sku, old price]; image-type="photo" fills the tile
+const real = {
+  longsleeve: ['მამაკაცის გრძელმკლავიანი მაისური - Nike Primary NAC Dri-FIT', 149.4, 'if2129-010', 249],
+  tracktop: ['ქალის სპორტული ზედა - adidas Stadium', 137.4, 'jl6886', 229],
+  evosl: ['სარბენი ფეხსაცმელი - adidas Adizero EVO SL', 479, 'jp7149'],
+  vapor: ['საბავშვო ბუცი - Nike Zoom Mercurial Vapor 16 Academy FG/MG', 255, 'fq8392-446'],
+  pants: ['მამაკაცის შარვალი - Nike Unlimited Dri-FIT Zip Cuff Versatile', 173.4, 'fb7548-097', 289],
+  tee: ['მამაკაცის მაისური - adidas Originals Cotton T-Shirt ALL SZN', 59.4, 'iy4150', 99],
+  adios: ['სარბენი ფეხსაცმელი - adidas Adizero Adios Pro 4', 519, 'jp6623', 865],
+  leggings: ['ქალის ლეგინსი - Nike Tempo Women’s High-Waisted 7/8 Running', 131.4, 'hv8170-010', 219],
+};
+const photoCard = ([n, p, sku, old]) => `<hubs-product-card variant="landing" image-type="photo" name="${esc(n)}" price="${p}"${old ? ` old-price="${old}"` : ''} image="img/products/${sku}.webp" href="#"></hubs-product-card>`;
 const card = ([n, p, img, cols = [], more = 0, promo], sale) => `<hubs-product-card variant="landing" name="${esc(n)}" price="${sale ? (p * .75).toFixed(2) : p}"${sale ? ` old-price="${p}"` : ''} image="${I(img)}"${cols.length > 1 ? ` colors="${cols.map(I).join(',')}"` : ''}${more ? ` more-colors="${more}"` : ''}${promo && !sale ? ` promo="${promo}"` : ''} href="#"></hubs-product-card>`;
 $('#teamGrid').innerHTML = kits.map((p) => card(p, false)).join('');
 
 // Each rail shows its own product set (sample data until the catalogue API is wired)
-const [phantom, homeKit, adizero, predator, , samba, , singlet] = prods;
-const [, awayKit, thirdKit] = kits;
+const [phantom, homeKit, , predator, , samba] = prods;
+const [, awayKit] = kits;
 const RAILS = {
-  pop: [homeKit, samba, phantom, awayKit, adizero, predator, thirdKit, singlet],
-  sale: [...prods, awayKit, thirdKit],
+  pop: [homeKit, real.longsleeve, real.evosl, real.tracktop, real.vapor, samba, awayKit, predator],
+  sale: [real.pants, real.adios, real.tee, phantom, real.leggings, homeKit, predator, samba, awayKit],
 };
-const fillRail = (sec) => { $('.track', sec).innerHTML = (RAILS[sec.dataset.rail] || prods).map((p) => card(p, sec.dataset.rail === 'sale')).join(''); };
+const fillRail = (sec) => { $('.track', sec).innerHTML = (RAILS[sec.dataset.rail] || prods).map((p) => (Object.values(real).includes(p) ? photoCard(p) : card(p, sec.dataset.rail === 'sale'))).join(''); };
 
 // Rails: arrows scroll one card
 $$('[data-rail]').forEach((sec) => {
