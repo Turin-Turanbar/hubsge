@@ -70,6 +70,7 @@ Framework-free building blocks that mirror Figma one-to-one. Reuse the **tokens 
 - **Fonts:** BPG Banner QuadroSquare (H1/H2, buttons, years) and Noto Sans Georgian (everything else).
 - **Colour:** core UI is monochrome (Neutral ramp, black pill primary button). Red is only for sale prices and errors. Zarapkhana teal (`--partner-zarapkhana` #006F8D) only on Zarapkhana entry points. Light mode only — no dark mode.
 - **Product Card** is never narrower than 224 px on mobile.
+- **Product Card images**: the frame ratio belongs to the card, never to the photo. Standard card: always `478 / 512`, `object-fit: cover` (not square). Landing card: `4 / 5`; store photos with a background (people or products) use `image-type="photo"` (fills the frame), transparent cut-outs use the default (padded, contained). Source photos: square, at least 1000 × 1000, subject inside the middle 80% of the width.
 - **Breakpoints:** desktop ≥ 1200, tablet 768–1199, mobile < 768 (Figma frames 1920 / 1024 / 402).
 - **Georgian capitals:** CSS `text-transform: uppercase` under `lang="ka"` does **not** produce Mtavruli (capital Georgian letters). `Hubs.caps()` converts the text itself for the uppercase styles; keep that approach.
 - **Prices:** `8,390.00 ₾` format (`toLocaleString('en-US', { minimumFractionDigits: 2 })` + ` ₾`).

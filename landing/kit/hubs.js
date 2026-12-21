@@ -288,7 +288,7 @@
   /* ---------- Product card ---------- */
   const money = (p) => `${(+p).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₾`; /* Figma: 8,390.00 ₾ */
   def('hubs-product-card', class extends HubsEl {
-    static get observedAttributes() { return ['name', 'price', 'old-price', 'image', 'href', 'device', 'discount', 'variant', 'promo', 'colors', 'more-colors']; }
+    static get observedAttributes() { return ['name', 'price', 'old-price', 'image', 'href', 'device', 'discount', 'variant', 'promo', 'colors', 'more-colors', 'image-type']; }
     render() {
       const p = this.getAttribute('price'), old = this.getAttribute('old-price'), mob = this.getAttribute('device') === 'mobile';
       const disc = this.getAttribute('discount') || (old && +old > +p ? `-${Math.round((1 - p / old) * 100)}%` : '');
@@ -300,13 +300,13 @@
           </div></a>`;
       this.querySelectorAll('[data-a]').forEach((b) => b.onclick = (e) => { e.preventDefault(); if (b.dataset.a === 'wish') b.classList.toggle('on'); emit(this, b.dataset.a, {}); });
     }
-    /* Landing variant (Figma "Product Card / Landing"): borderless tile, padded cut-out photo, promo badge top-left,
+    /* Landing variant (Figma "Product Card / Landing"): borderless tile, padded cut-out image (default) or image-type="photo" full-bleed store photo, promo badge top-left,
        deal badge bottom-left, favourite + quick view top-right (hover on desktop), 2-line name that swaps to colour tiles on hover. */
     renderLanding(p, old, disc, mob) {
       const name = this.getAttribute('name'), img = this.getAttribute('image') || '', promo = this.getAttribute('promo');
       const cols = (this.getAttribute('colors') || '').split(',').map((s) => s.trim()).filter(Boolean), more = +this.getAttribute('more-colors') || 0;
       const tiles = cols.length ? `<div class="cols">${cols.map((c, i) => `<button type="button" class="col${i ? '' : ' on'}" data-img="${esc(c)}" aria-label="ფერი ${i + 1}"><img src="${esc(c)}" alt="" loading="lazy"></button>`).join('')}${more ? `<span class="more">+${more}</span>` : ''}</div>` : '';
-      this.innerHTML = `<a class="hb-card landing${mob ? ' mobile' : ''}${cols.length ? ' has-cols' : ''}" href="${esc(this.getAttribute('href') || '#')}">
+      this.innerHTML = `<a class="hb-card landing${mob ? ' mobile' : ''}${this.getAttribute('image-type') === 'photo' ? ' photo' : ''}${cols.length ? ' has-cols' : ''}" href="${esc(this.getAttribute('href') || '#')}">
         <div class="media"><img class="ph" src="${esc(img)}" alt="${esc(name)}" loading="lazy">
           ${promo ? `<hubs-promo-badge class="promo" type="${promo === 'popular' ? 'popular' : 'recommends'}"></hubs-promo-badge>` : ''}
           ${disc ? `<span class="hb-badge negative deal">${esc(disc)}</span>` : ''}

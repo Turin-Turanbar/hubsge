@@ -111,6 +111,7 @@
   .hero { padding: var(--space-24); } /* Figma tablet 1024: hero 24 sides, banner 976×614 */
   .banner { aspect-ratio: 976 / 614; }
   .hb-card.landing .media { aspect-ratio: auto; height: 440px; } /* Figma tablet: rail 300×520 and teams 472×520 cards keep the 440 image */
+  .track:has(.hb-card.photo) .hb-card.landing .media { aspect-ratio: 4 / 5; height: auto; } /* rails with store photos keep 4:5, a 300×440 frame would cut shoes off */
 }
 @media (orientation: portrait) and (min-width: 768px) and (max-width: 1199px) { .banner { aspect-ratio: 3 / 4; } } /* portrait tablets keep the 3:4 hero */
 @media (max-width: 1199px) {
