@@ -276,7 +276,6 @@ hubs-product-card { display: block; min-width: 224px; } /* CLAUDE.md: never narr
 .hb-card.landing.photo .media .ph, .hb-card.landing.mobile.photo .media .ph { object-fit: cover; filter: none; mix-blend-mode: multiply; }
 .hb-card.landing.photo .col img { object-fit: cover; mix-blend-mode: multiply; }
 .hb-card.landing .promo { position: absolute; top: var(--space-8); left: var(--space-12); }
-.hb-card.landing .deal { position: absolute; left: var(--space-12); bottom: var(--space-12); }
 .hb-card.landing .acts { top: 6px; right: 6px; transition: opacity var(--duration-base) var(--ease-standard), transform var(--duration-base) var(--ease-enter); }
 .hb-card.landing .info { flex-direction: column; gap: var(--space-8); padding: 0; }
 .hb-card.landing .info > .ttl { display: grid; height: 40px; flex: none; gap: 0; } /* 2-line name slot; colour tiles take the same slot on hover, so nothing shifts */
@@ -298,7 +297,6 @@ hubs-product-card { display: block; min-width: 224px; } /* CLAUDE.md: never narr
 .hb-card.landing.mobile { gap: var(--space-12); }
 .hb-card.landing.mobile .media { padding: var(--space-20); } .hb-card.landing.mobile .media .ph { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .1)); }
 .hb-card.landing.mobile .promo { top: 4px; left: var(--space-8); }
-.hb-card.landing.mobile .deal { left: var(--space-8); bottom: var(--space-8); }
 .hb-card.landing.mobile .acts { top: 2px; right: 2px; }
 .hb-card.landing.mobile .name { font: 500 13px/1.5 var(--font-body); max-width: none; } /* = Caption/Medium */
 .hb-card.landing.mobile .price b { font: 600 13px/1.5 var(--font-body); } /* = Caption/Semibold */

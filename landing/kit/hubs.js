@@ -301,7 +301,7 @@
       this.querySelectorAll('[data-a]').forEach((b) => b.onclick = (e) => { e.preventDefault(); if (b.dataset.a === 'wish') b.classList.toggle('on'); emit(this, b.dataset.a, {}); });
     }
     /* Landing variant (Figma "Product Card / Landing"): borderless tile, padded cut-out image (default) or image-type="photo" full-bleed store photo, promo badge top-left,
-       deal badge bottom-left, favourite + quick view top-right (hover on desktop), 2-line name that swaps to colour tiles on hover. */
+       discount badge bottom-left (same .disc as the standard card), favourite + quick view top-right (hover on desktop), 2-line name that swaps to colour tiles on hover. */
     renderLanding(p, old, disc, mob) {
       const name = this.getAttribute('name'), img = this.getAttribute('image') || '', promo = this.getAttribute('promo');
       const cols = (this.getAttribute('colors') || '').split(',').map((s) => s.trim()).filter(Boolean), more = +this.getAttribute('more-colors') || 0;
@@ -309,7 +309,7 @@
       this.innerHTML = `<a class="hb-card landing${mob ? ' mobile' : ''}${this.getAttribute('image-type') === 'photo' ? ' photo' : ''}${cols.length ? ' has-cols' : ''}" href="${esc(this.getAttribute('href') || '#')}">
         <div class="media"><img class="ph" src="${esc(img)}" alt="${esc(name)}" loading="lazy">
           ${promo ? `<hubs-promo-badge class="promo" type="${promo === 'popular' ? 'popular' : 'recommends'}"></hubs-promo-badge>` : ''}
-          ${disc ? `<span class="hb-badge negative deal">${esc(disc)}</span>` : ''}
+          ${disc ? `<span class="disc">${esc(disc)}</span>` : ''}
           <div class="acts"><button class="hb-ibtn tertiary md" type="button" data-a="wish" aria-label="რჩეულებში დამატება">${ic('heart', 16)}</button><button class="hb-ibtn tertiary md" type="button" data-a="view" aria-label="სწრაფი დათვალიერება">${ic('eye', 16)}</button></div></div>
         <div class="info"><div class="ttl"><span class="name">${esc(name)}</span>${tiles}</div>
           <span class="price">${disc ? `<b class="sale">${money(p)}</b><s>${money(old)}</s>` : `<b>${money(p)}</b>`}</span></div></a>`;
