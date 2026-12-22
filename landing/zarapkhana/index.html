@@ -98,7 +98,6 @@ model-viewer[data-orbit] { opacity: 0; }
 .pnl .stage { flex: 1; min-width: 0; height: 100%; border-radius: var(--radius-xl); background: var(--neutral-50); position: relative; overflow: hidden; }
 .pnl .stage model-viewer { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pnl .buy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); }
-.pnl[data-stock="out"] .stage model-viewer { opacity: .4; }
 @media (max-width: 1199px) { .zc .pin { gap: var(--space-40); } .zc .track { --zc-gap: 240px; } .pnl { gap: var(--space-40); } .pnl .info { flex-basis: 360px; } }
 /* Portrait tablets under 1024 (Figma tablet frame is 1024 landscape): text above, wide 3D stage below, still pinned */
 @media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
@@ -111,7 +110,7 @@ model-viewer[data-orbit] { opacity: 0; }
   .zc { height: auto; }
   .zc .pin { position: static; height: auto; overflow: visible; gap: var(--space-32); padding: var(--sec-y) var(--gut); }
   .zc .view { display: block; } .zc .track { flex-direction: column; gap: var(--space-32); transform: none !important; }
-  .zc .zprog, .zc .snap { display: none; }
+  .zc .zprog, .zc .snap, #zcN { display: none; } /* the counter means nothing when the panels are stacked */
   .pnl { width: auto; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-16); }
   .pnl .info { display: contents; }
   .pnl .pname { order: 2; } .pnl .pdesc { order: 3; } .pnl .stage { order: 4; } .pnl .buy { order: 5; }
@@ -156,6 +155,7 @@ model-viewer[data-orbit] { opacity: 0; }
 .zs .photo.scrub img, .zs .photo.scrub img.on { opacity: 1; transition: transform 8s linear; } /* pinned: each new photo grows up from the bottom edge, driven by the scroll (clip-path set in JS) */
 .zs .photo:not(.scrub) img { transition: clip-path var(--duration-slower) var(--ease-enter), transform 8s linear; opacity: 1; } /* not pinned (short screens / reduced motion): same bottom-up reveal on click */
 .zs .photo img.on { opacity: 1; transform: scale(1.06); transition: opacity var(--duration-slower) var(--ease-standard), transform 8s linear; } /* slow zoom 1.00 → 1.06 while the stop is on screen */
+.zs .photo:not(.scrub) img.on { transition: clip-path var(--duration-slower) var(--ease-enter), transform 8s linear; } /* not pinned: the new photo rises too (the rule above has no clip-path) */
 /* vertical indicator: as tall as the photo; dots at top / middle / bottom, labels beside them */
 .zs .tl { flex: none; display: flex; gap: var(--space-16); height: min(700px, 100%); }
 .zs .rail { position: relative; width: 10px; height: 100%; padding: 5px 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
@@ -445,10 +445,11 @@ swapType();
     if (!mv.loaded) await new Promise((r) => mv.addEventListener('load', r, { once: true }));
     mv.parentElement.classList.add('ok'); // shimmer fades as the model comes in
     const still = mv.parentElement.querySelector('.still'), [th, ph, r] = mv.dataset.orbit.split(' ').map(parseFloat);
-    if (reduce.matches) { mv.style.opacity = 1; if (still) still.style.opacity = 0; ready(mv); return; }
+    const op = mv.closest('.pnl[data-stock="out"]') ? .4 : 1; // sold out: the piece stays at 40%
+    if (reduce.matches) { mv.style.opacity = op; if (still) still.style.opacity = 0; ready(mv); return; }
     mv.exposure = .25; mv.cameraOrbit = `${th - 95}deg ${ph + 7}deg ${r * 1.6}%`; mv.jumpCameraToGoal();
     await Promise.all([
-      tween(700, outCubic, (k) => { mv.style.opacity = k; if (still) { still.style.opacity = 1 - k; still.style.filter = `blur(${6 * k}px)`; } }),
+      tween(700, outCubic, (k) => { mv.style.opacity = k * op; if (still) { still.style.opacity = 1 - k; still.style.filter = `blur(${6 * k}px)`; } }),
       tween(1300, outCubic, (k) => { mv.exposure = lerp(.25, 1.05, k); if (!coarse) mv.style.filter = `blur(${lerp(10, 0, k)}px)`; }), // no blur on touch screens (keeps scrolling smooth)
       tween(1600, outExpo, (k) => { mv.cameraOrbit = `${lerp(th - 95, th, k)}deg ${lerp(ph + 7, ph, k)}deg ${lerp(r * 1.6, r, k)}%`; mv.jumpCameraToGoal(); }),
     ]);
@@ -477,7 +478,7 @@ swapType();
   $$('model-viewer').forEach((m) => io.observe(m));
   addEventListener('scroll', upd, { passive: true }); // update on the scroll itself (no frame wait), so fast jumps never show a stale position
   addEventListener('resize', () => { layout(); upd(); });
-  [mob, reduce].forEach((m) => m.addEventListener('change', () => { layout(); upd(); }));
+  [mob, reduce, short].forEach((m) => m.addEventListener('change', () => { layout(); upd(); }));
   layout(); upd();
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (!b || b.hasAttribute('disabled')) return; const p = byId[b.dataset.add]; if (p) addToCart(p); });
@@ -497,8 +498,9 @@ const STOPS = [
   sw.innerHTML = STOPS.map((s) => `<article class="slide"><div class="sph"><img src="img/${s.img}.webp" alt="${esc(s.alt)}" loading="lazy"></div>
     <div class="syr t-zk-year-mobile">${esc(s.y)}</div><div class="stx"><h3 class="t-zk-title-mobile">${esc(s.title)}</h3><p>${esc(s.body)}</p></div></article>`).join('');
   if (window.Hubs && Hubs.carouselProgress) Hubs.carouselProgress(sw, sw, { dark: true }); // mobile: Carousel Progress under the cards
-  sw.addEventListener('scroll', () => { if (!swipeMQ.matches) return; const max = sw.scrollWidth - sw.clientWidth; // position along the row → 01–03 (works when 2–3 cards fit, e.g. iPad)
-    cnt.textContent = `0${max > 4 ? Math.round(sw.scrollLeft / max * 2) + 1 : 1} / 03`; }, { passive: true });
+  const swipeCount = () => { if (!swipeMQ.matches) return; const max = sw.scrollWidth - sw.clientWidth; // position along the row → 01–03 (works when 2–3 cards fit, e.g. iPad)
+    cnt.textContent = `0${max > 4 ? Math.round(sw.scrollLeft / max * 2) + 1 : 1} / 03`; };
+  sw.addEventListener('scroll', swipeCount, { passive: true });
   swapType();
   const setYear = (el, txt, roll) => {
     const old = el.dataset.v || ''; el.dataset.v = txt; el.setAttribute('aria-label', txt);
@@ -515,21 +517,26 @@ const STOPS = [
     [...ph.children].forEach((m, k) => m.classList.toggle('on', k === i)); // .on = slow zoom on the current photo
     $$('button', lbls).forEach((b, k) => b.setAttribute('aria-current', k === i));
     cnt.textContent = `0${i + 1} / 03`;
-    if (!pinned()) { dots.forEach((d, k) => d.classList.toggle('on', k <= i)); pr.style.height = `${i * 50}%`; [...ph.children].forEach((m, k) => { m.style.clipPath = k <= i ? 'inset(0% 0 0 0)' : 'inset(100% 0 0 0)'; }); } };
+    if (!pinned()) rest(); };
+  // not pinned: line, dots, photos and counter sit exactly on the current stop (also after a resize in the middle of a photo change)
+  const rest = () => { dots.forEach((d, k) => d.classList.toggle('on', k <= cur)); pr.style.height = `${cur * 50}%`; [...ph.children].forEach((m, k) => { m.style.clipPath = k <= cur ? 'inset(0% 0 0 0)' : 'inset(100% 0 0 0)'; });
+    swipeMQ.matches ? swipeCount() : cnt.textContent = `0${cur + 1} / 03`; };
   const shortH = matchMedia('(max-height: 599px) and (orientation: landscape)');
   const pinned = () => !reduce.matches && !shortH.matches && !swipeMQ.matches; // tablet + phones: swipe cards, no pin (user: scroll animation on desktop only)
   // q: 0 → 2 across the pin (short settle at both ends). Line, dots and photos follow q continuously; the year, title and counter change at the midpoint
   const qOf = () => { const r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight, p = Math.min(1, Math.max(0, -r.top / span)); return Math.min(1, Math.max(0, (p - .06) / .88)) * 2; };
-  const upd = () => { sec.classList.toggle('static', !pinned()); if (!pinned()) { ph.classList.remove('scrub'); return; } ph.classList.add('scrub');
+  const upd = () => { sec.classList.toggle('static', !pinned()); if (!pinned()) { if (ph.classList.contains('scrub') || swipeMQ.matches) { ph.classList.remove('scrub'); rest(); } return; } ph.classList.add('scrub');
     const q = qOf();
     pr.style.height = `${q * 50}%`; // vertical indicator: fills top → bottom
     dots.forEach((d, k) => d.classList.toggle('on', q >= k - .02));
     // next photo rises from the bottom edge over the current one between 30% and 70% of the way to the next year
     [...ph.children].forEach((m, k) => { const w = k === 0 ? 1 : Math.min(1, Math.max(0, (q - (k - 1) - .3) / .4)); m.style.clipPath = `inset(${((1 - w) * 100).toFixed(2)}% 0 0 0)`; });
-    show(Math.min(2, Math.round(q))); };
+    const i = Math.min(2, Math.round(q)); show(i); cnt.textContent = `0${i + 1} / 03`; }; // counter also here: after a resize from the swipe layout the stop may be unchanged
   lbls.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i;
     if (pinned()) { const span = sec.offsetHeight - innerHeight; const top = sec.offsetTop + span * (.06 + .88 * i / 2); window.lenis ? window.lenis.scrollTo(top, { duration: 1.4 }) : scrollTo({ top, behavior: reduce.matches ? 'auto' : 'smooth' }); } else show(i); });
-  addEventListener('scroll', upd, { passive: true }); // update on the scroll itself (no frame wait), so fast jumps never show a stale position addEventListener('resize', upd);
+  addEventListener('scroll', upd, { passive: true }); // update on the scroll itself (no frame wait), so fast jumps never show a stale position
+  addEventListener('resize', upd);
+  [swipeMQ, shortH, reduce].forEach((m) => m.addEventListener('change', upd)); // Safari can fire resize before the media queries update
   show(0); upd();
 }
 
