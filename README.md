@@ -86,6 +86,7 @@ Framework-free building blocks that mirror Figma one-to-one. Reuse the **tokens 
 
 ### Landing page
 - Hero carousel: 2 slides, crossfade, autoplay 6 s (paused on hover / focus / hidden tab, off with reduced motion), dots, swipe.
+- **Zarapkhana banner** (between Shop by Sport and the best sellers rail): the whole banner links to `/zarapkhana/`; fades in on scroll (opacity only, 400 ms). Height 480–640 px desktop, 480 tablet, 560 mobile, 320 on phones held sideways.
 - Product rails with chevrons (desktop) and Carousel Progress (mobile); quick view from the card eye icon (name, price, photos; adds to the prototype cart).
 - **Shoe finder:** fills 80% of the screen height (min 640 px desktop / 700 px mobile). Bounded carousel — ← disabled on the first shoe, → on the last, swipes and keys stop at the ends. Centre shoe: drag to rotate 360°, click for quick view. Hover cues on desktop: a dark badge "↻ ატრიალე" over the centre shoe and "შემდეგი →" / "← წინა" over side shoes (which brighten and lift). Touch: a one-time "↔ გადაატრიალე" chip. Filters by sport and level. "Add to cart" and "Buy now" both add to the page cart until a checkout page exists.
 

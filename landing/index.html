@@ -121,6 +121,29 @@
   .track > hubs-product-card { width: 300px; }
   .band { flex-wrap: wrap; row-gap: var(--space-32); } .stat { flex: 1 1 50%; } .stat:nth-child(3) { box-shadow: none; }
 }
+/* Zarapkhana banner (Figma "Zarapkhana Banner"): one whole-banner link to /zarapkhana. Photo is anchored on the bracelet; scrims = Overlay/Scrim 60% → 0% */
+.zks { padding-top: 0; padding-bottom: 0; }
+.zkb { position: relative; display: block; height: clamp(480px, 33.333vw, 640px); border-radius: var(--radius-xl); overflow: hidden; isolation: isolate; background: var(--neutral-900); color: var(--text-white); text-decoration: none; }
+.zkb-img { position: absolute; z-index: -2; top: 54%; left: 0; width: max(100%, min(138vw, 1760px)); max-width: none; height: auto; transform: translateY(-54%); transform-origin: 50% 54%; transition: scale var(--duration-slower) var(--ease-enter); }
+.zkb::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--overlay-scrim-60), var(--overlay-scrim-0) 60%), linear-gradient(0deg, var(--overlay-scrim-60), var(--overlay-scrim-0) 70%), linear-gradient(180deg, var(--overlay-scrim-60), var(--overlay-scrim-0) 50%); }
+.zkb-in { height: 100%; box-sizing: border-box; padding: var(--space-48); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+.zkb-logo { display: block; width: 281px; height: auto; }
+.zkb-tx { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-32); } .zkb-tx h2 { margin: 0; }
+.zkb:focus-visible { outline: 2px solid var(--neutral-900); outline-offset: 2px; }
+@media (hover: hover) { .zkb:hover .zkb-img { scale: 1.03; } }
+@media (min-width: 1440px) { .zkb-in { padding: var(--space-64); } }
+@media (max-width: 1199px) {
+  .zkb { height: 480px; } .zkb-img { width: max(100%, 960px); } .zkb-in { padding: var(--space-32); }
+  .zkb-logo { width: 181px; } .zkb-tx h2 { font-size: 20px; } /* = Zarapkhana/Title Mobile */
+}
+@media (max-width: 767px) {
+  .zkb { height: 560px; } .zkb-in { padding: var(--space-20); }
+  .zkb-img { top: 51%; left: 50%; width: max(125%, 750px); transform: translate(-51.3%, -54%); }
+  .zkb-tx { align-self: stretch; align-items: stretch; gap: var(--space-16); }
+  .zkb::after { background: linear-gradient(0deg, var(--overlay-scrim-60) 25%, var(--overlay-scrim-0) 60%), linear-gradient(0deg, var(--overlay-scrim-60), var(--overlay-scrim-0) 50%), linear-gradient(180deg, var(--overlay-scrim-60), var(--overlay-scrim-0) 40%), linear-gradient(180deg, var(--overlay-scrim-60), var(--overlay-scrim-0) 25%); }
+}
+@media (orientation: landscape) and (max-height: 500px) { .zkb { height: 320px; } .zkb-img { top: 50%; left: 0; width: max(100%, 960px); transform: translateY(-54%); } } /* phones held sideways: fits one screen, bracelet right of the title */
+
 /* Reduced motion: rail arrows jump, no hero hover zoom */
 @media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } .hslide img { transition: none; } .hslide:hover img { scale: none; } }
 @media (orientation: landscape) and (max-height: 500px) { .hero { padding: var(--space-8); } } /* phones held sideways (Figma 800×360: 8 sides) */
@@ -186,6 +209,17 @@
     <a href="#" count="912" image="kit/img/sections/sport-running.webp">სირბილი</a>
     <a href="#" count="1,034" image="kit/img/sections/sport-lifestyle.webp">ცხოვრების სტილი</a>
   </hubs-sport-list>
+</section>
+
+<!-- Zarapkhana banner → /zarapkhana (Figma "Zarapkhana Banner"); simple fade-in, no rise -->
+<section class="sec zks" data-reveal="fade">
+  <a class="zkb" href="zarapkhana/">
+    <img class="zkb-img" src="zarapkhana/img/heritage-today.webp" alt="" width="1680" height="1344" loading="lazy">
+    <div class="zkb-in">
+      <img class="zkb-logo" src="zarapkhana/svg/lockup-white.svg" alt="Hubs.ge × ზარაფხანა" width="281" height="46">
+      <div class="zkb-tx"><h2 class="t-zk-title">1939 წლიდან ნაჭედი.<br>ახლა — ნაკრებისთვის.</h2><span class="hb-btn secondary lg">კოლექციის ნახვა</span></div>
+    </div>
+  </a>
 </section>
 
 <!-- 05 Product Rail — headline + chevrons, no tabs, no "see all" (Figma 05 Product Rail) -->
