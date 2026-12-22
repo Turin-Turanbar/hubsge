@@ -95,7 +95,7 @@ Framework-free building blocks that mirror Figma one-to-one. Reuse the **tokens 
 2. **Statement** — words fade up one by one (35 ms apart); plain text, no pin.
 3. **Collection** — desktop/tablet: pinned section, vertical scroll moves three product panels sideways, progress line follows; mobile: stacked cards. Each panel has a 3D stage (drag to rotate; desktop cursor badge "↻ ატრიალე", touch chip "↔ გადაატრიალე" until the first drag).
 4. **Heritage** — desktop: pinned vertical scroll over three stops (1939 → 2005 → 2026); the photo stays put and each new one grows up from the bottom edge; year digits roll; a vertical indicator follows the scroll and its labels jump to a stop. Tablet + mobile: swipe cards (photo, year, title, text) with a counter and Carousel Progress.
-5. **Lookbook** — two photos with + markers. Desktop: click a marker → popover with the piece and add-to-cart. Mobile: "ნახე ნაკეთობები (n)" opens a bottom sheet.
+5. **Lookbook** — two photos, each with a caption and one button, "ნახე ნაკეთობები (n)". From 1200 px the button opens a product panel inside the photo (bottom right); below 1200 px it opens a bottom sheet. Nothing is positioned on the photo, so the CMS needs only a photo, a caption and 1–3 products per look (the LOOKS array).
 6. **Shop the collection** — product cards (quick view on click) + brand panel; mobile card rail with Carousel Progress.
 
 **Motion:** text and blocks reveal with fade + 24 px rise + 10 px blur (850 ms, 70 ms stagger; tokens `--motion-reveal-*`). Desktop uses Lenis smooth scrolling; touch devices keep native scrolling (no smooth-scroll library, no scroll-snap) and only text blurs (images/3D fade and rise only).

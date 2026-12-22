@@ -202,32 +202,29 @@ model-viewer[data-orbit] { opacity: 0; }
 @media (max-height: 599px) and (orientation: landscape) { .zs { height: auto; } .zs .pin { position: static; height: auto; min-height: 100vh; min-height: 100svh; } .pnl .stage { aspect-ratio: auto; height: 70vh; } }
 @media (prefers-reduced-motion: reduce) { .zs { height: auto; } .zs .pin { position: static; height: auto; min-height: 100vh; min-height: 100svh; } .zs .snap { display: none; } .zs .photo img.on { transform: none; } }
 
-/* 05 Lookbook — two photos with + markers (desktop/tablet: popover · mobile: pill → bottom sheet) */
+/* 05 Lookbook — two photos, each with a caption and one button. Nothing sits on the photo, so any photo works.
+   From 1200 the button opens a product panel inside the photo (bottom right); below 1200 it opens the bottom sheet */
 .zl { padding: var(--sec-y) var(--gut); display: flex; flex-direction: column; gap: var(--space-48); }
-.zl .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-24); }
-.tile { display: flex; flex-direction: column; gap: var(--space-16); }
-.tile .lph { position: relative; aspect-ratio: 900 / 872; border-radius: var(--radius-xl); overflow: hidden; background: var(--neutral-100); }
+.zl .tiles { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(40px, auto); gap: var(--space-16) var(--space-24); }
+.tile { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-row: span 2; grid-template-rows: subgrid; gap: var(--space-16); align-items: center; } /* subgrid: both caption rows share one height, so photos and buttons stay level when one caption wraps */
+.tile .lph { grid-area: 1 / 1 / 2 / -1; position: relative; aspect-ratio: 900 / 872; border-radius: var(--radius-xl); overflow: hidden; background: var(--neutral-100); }
 .tile .lph > img { width: 100%; height: 100%; object-fit: cover; }
-.tile .mk { position: absolute; transform: translate(-50%, -50%); z-index: 1; }
-.tile .mk .hb-ibtn { transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast); }
-.tile .mk .hb-ibtn svg { transition: rotate var(--duration-base) var(--ease-enter); }
-.tile .mk.open .hb-ibtn svg { rotate: 45deg; }
-.tile .mk::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--neutral-0) 70%, transparent); animation: mk-pulse 2.4s var(--ease-standard) infinite; pointer-events: none; }
-@keyframes mk-pulse { 0% { opacity: .9; transform: scale(.85); } 70%, 100% { opacity: 0; transform: scale(1.35); } }
-.tile .pill { display: none !important; align-self: flex-start; } /* hubs-button sets inline display, so the hide needs !important */
-.lpop { position: absolute; z-index: 5; width: 250px; padding: var(--space-12); border-radius: var(--radius-xl); background: var(--neutral-0); box-shadow: inset 0 0 0 1px var(--neutral-200);
+.tile .lpn { grid-area: 1 / 1 / 2 / -1; align-self: end; justify-self: end; z-index: 1; width: 346px; margin: var(--space-16); padding: 13px; border-radius: var(--radius-xl); background: var(--neutral-0); box-shadow: inset 0 0 0 1px var(--neutral-200);
   display: flex; flex-direction: column; gap: var(--space-12); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity var(--motion-content-duration) var(--ease-enter), transform var(--motion-content-duration) var(--ease-enter), visibility 0s linear var(--motion-content-duration); }
-.lpop.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.lpop hubs-product-card { width: 224px; }
-@media (max-width: 1199px) { .zl { gap: var(--space-40); } .zl .tiles { gap: var(--space-16); } .tile .lph { aspect-ratio: 472 / 620; } }
+.tile.open .lpn { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.lpi { display: flex; align-items: center; gap: var(--space-12); }
+.lpq { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-12); padding: 0; border: 0; border-radius: var(--radius-lg); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lpq:focus-visible { outline: 2px solid var(--neutral-900); outline-offset: 2px; }
+.lpq .lpm { flex: none; width: 88px; height: 88px; border-radius: var(--radius-lg); overflow: hidden; background: var(--neutral-100); }
+.lpq .lpm img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.32); } /* the cut-outs have wide margins */
+.lpq .lpt { min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+@media (max-width: 1199px) { .zl { gap: var(--space-40); } .zl .tiles { gap: var(--space-16); } .tile .lph { aspect-ratio: 472 / 620; } .tile .lpn { display: none; } }
 @media (max-width: 767px) {
   .zl { gap: var(--space-32); }
-  .zl .tiles { grid-template-columns: 1fr; gap: var(--space-32); }
-  .tile { gap: var(--space-12); } .tile .lph { aspect-ratio: 370 / 400; }
-  .tile .mk { display: none; } .tile .pill { display: inline-flex !important; }
+  .zl .tiles { grid-template-columns: 1fr; grid-template-rows: none; gap: var(--space-32); }
+  .tile { grid-row: auto; grid-template-columns: 1fr; grid-template-rows: none; gap: var(--space-12); } .tile .lph { aspect-ratio: 370 / 400; } .tile .pill { justify-self: start; }
 }
-@media (prefers-reduced-motion: reduce) { .tile .mk::before { animation: none; opacity: 0; } }
-/* Look sheet (mobile) — Figma "Zarapkhana / Look Sheet" on Overlay/Scrim 60% */
+/* Look sheet (tablet and mobile) — Figma "Zarapkhana / Look Sheet" on Overlay/Scrim 60% */
 .lks { position: fixed; inset: 0; z-index: 70; visibility: hidden; transition: visibility 0s linear 300ms; }
 .lks.open { visibility: visible; transition-delay: 0s; }
 .lks .sc { position: absolute; inset: 0; background: color-mix(in srgb, var(--neutral-900) 60%, transparent); opacity: 0; transition: opacity 300ms var(--ease-standard); }
@@ -541,56 +538,46 @@ const STOPS = [
 }
 
 /* ---- 05 Lookbook ---- */
-// Marker positions in image space (source 895×1120), measured from the Figma desktop tiles; kept on the piece at every crop
+// One button per photo, nothing placed on the photo: a CMS editor only fills in photo, caption and 1–3 products (items = product ids)
 const LOOKS = [
-  { key: 'matchday', title: 'ქომაგი', cap: 'ქომაგი  ·  მე ვარ საქართველო, ძალა ერთობაშია', img: 'lookbook-matchday', alt: 'გულშემატკივარი წითელ მაისურში, მაჯაზე ზარაფხანის სამაჯურები',
-    pins: [{ id: 'me-var', x: .620, y: .470 }, { id: 'dzala', x: .330, y: .600 }] },
-  { key: 'everyday', title: 'ყოველდღე', cap: 'ყოველდღე  ·  ბორჯღალი', img: 'lookbook-everyday', alt: 'ქალი სელის პერანგში, ყელზე ბორჯღალის ძეწკვი',
-    pins: [{ id: 'borjgali', x: .600, y: .620 }] },
+  { title: 'ქომაგი', cap: 'ქომაგი  ·  მე ვარ საქართველო, ძალა ერთობაშია', img: 'lookbook-matchday', alt: 'გულშემატკივარი წითელ მაისურში, მაჯაზე ზარაფხანის სამაჯურები', items: ['me-var', 'dzala'] },
+  { title: 'ყოველდღე', cap: 'ყოველდღე  ·  ბორჯღალი', img: 'lookbook-everyday', alt: 'ქალი სელის პერანგში, ყელზე ბორჯღალის ძეწკვი', items: ['borjgali'] },
 ];
-const IW = 895, IH = 1120;
 const card = (p, dev) => `<hubs-product-card variant="landing" device="${dev}" name="${esc(p.name)}" price="${p.price}" image="img/${p.card}.webp" href="#" data-qv="${p.id}"></hubs-product-card>`;
 const prodBlock = (p) => `<div class="prod">${card(p, 'mobile')}<hubs-button variant="secondary" size="sm" full data-add="${p.id}"${p.stock === 'out' ? ' disabled' : ''}>კალათაში დამატება</hubs-button></div>`;
+const prodRow = (p) => `<div class="lpi"><button class="lpq" type="button" data-look-qv="${p.id}"><span class="lpm"><img src="img/${p.card}.webp" alt="" loading="lazy"></span><span class="lpt"><span class="t-body-medium">${esc(p.name)}</span><span class="t-body-semibold">${money(p.price)}</span></span></button><hubs-icon-button variant="secondary" size="md" icon="shopping-bag" label="კალათაში დამატება" data-add="${p.id}"${p.stock === 'out' ? ' disabled' : ''}></hubs-icon-button></div>`;
 $('#zlTiles').innerHTML = LOOKS.map((l, t) => `
-  <figure class="tile" data-t="${t}" style="margin:0">
-    <div class="lph"><img src="img/${l.img}.webp" alt="${esc(l.alt)}" loading="lazy">
-      ${l.pins.map((m, k) => `<span class="mk" data-p="${k}"><button class="hb-ibtn secondary md" type="button" aria-expanded="false" aria-label="${esc(byId[m.id].name)} — ნახე ნაკეთობა">${Hubs_icon('plus')}</button></span>`).join('')}
-    </div>
+  <figure class="tile" data-t="${t}">
+    <div class="lph"><img src="img/${l.img}.webp" alt="${esc(l.alt)}" loading="lazy"></div>
     <figcaption class="t-body-medium">${esc(l.cap)}</figcaption>
-    <hubs-button class="pill" variant="secondary" size="sm" data-sheet="${t}">ნახე ნაკეთობები (${l.pins.length})</hubs-button>
+    <hubs-button class="pill" variant="secondary" size="sm">ნახე ნაკეთობები (${l.items.length})</hubs-button>
+    <div class="lpn" id="lpn${t}" role="group" aria-label="${esc(l.title)}">${l.items.map((id) => prodRow(byId[id])).join('')}</div>
   </figure>`).join('');
-function Hubs_icon(n) { return window.HubsIcons ? HubsIcons.svg(n, 16) : '+'; }
-// place markers on the image's own coordinates under object-fit: cover
-const place = () => $$('.tile').forEach((tile) => { const ph = $('.lph', tile), w = ph.clientWidth, h = ph.clientHeight, s = Math.max(w / IW, h / IH), ox = (w - IW * s) / 2, oy = (h - IH * s) / 2;
-  $$('.mk', tile).forEach((mk) => { const m = LOOKS[tile.dataset.t].pins[mk.dataset.p]; mk.style.left = ox + m.x * IW * s + 'px'; mk.style.top = oy + m.y * IH * s + 'px'; }); });
-new ResizeObserver(place).observe($('#zlTiles')); place();
-// Popover (desktop / tablet): click a marker
-{ const pop = document.createElement('div'); pop.className = 'lpop'; pop.setAttribute('role', 'dialog'); let openMk = null, hideT;
-  const close = () => { if (!openMk) return; pop.classList.remove('open'); openMk.classList.remove('open'); $('button', openMk).setAttribute('aria-expanded', 'false'); openMk = null; };
-  const open = (mk) => { clearTimeout(hideT); if (openMk === mk) return; close(); const tile = mk.closest('.tile'), ph = $('.lph', tile), p = byId[LOOKS[tile.dataset.t].pins[mk.dataset.p].id];
-    pop.innerHTML = prodBlock(p).replace('class="prod"', 'class="prod" style="width:224px"'); pop.setAttribute('aria-label', p.name); ph.appendChild(pop);
-    const mx = mk.offsetLeft, my = mk.offsetTop, W = 250, H = pop.offsetHeight || 434, gap = 28;
-    const left = mx + gap + W <= ph.clientWidth ? mx + gap : Math.max(8, mx - gap - W);
-    pop.style.left = left + 'px'; pop.style.top = Math.min(Math.max(8, my - H / 2), ph.clientHeight - H - 8) + 'px';
-    requestAnimationFrame(() => pop.classList.add('open')); mk.classList.add('open'); $('button', mk).setAttribute('aria-expanded', 'true'); openMk = mk; };
-  $('#zlTiles').addEventListener('click', (e) => { const mk = e.target.closest('.mk'); if (mk) { openMk === mk ? close() : open(mk); return; } if (!e.target.closest('.lpop')) close(); });
-  // opens on click only (designer decision), no hover
-  document.addEventListener('click', (e) => { if (openMk && !e.target.closest('.tile')) close(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openMk) { const b = $('button', openMk); close(); b.focus(); } });
-  addEventListener('resize', close); }
-// Look sheet (mobile): pill → bottom sheet; ✕, scrim tap or swipe down closes
+const desk = matchMedia('(min-width: 1200px)');
+// Product panel (desktop, from 1200): the button toggles it; the panel follows the button in the DOM, so Tab goes straight into it
+{ let cur = null; const btn = (tile) => $('.pill button', tile), text = (tile, s) => { $('.pill span', tile).textContent = s; };
+  const aria = () => $$('.tile').forEach((tile) => { const b = btn(tile); if (desk.matches) { b.setAttribute('aria-expanded', String(tile === cur)); b.setAttribute('aria-controls', 'lpn' + tile.dataset.t); } else { b.removeAttribute('aria-expanded'); b.removeAttribute('aria-controls'); } });
+  const close = () => { if (!cur) return; const tile = cur; cur = null; tile.classList.remove('open'); text(tile, `ნახე ნაკეთობები (${LOOKS[tile.dataset.t].items.length})`); btn(tile).style.minWidth = ''; aria(); };
+  const open = (tile) => { close(); cur = tile; btn(tile).style.minWidth = btn(tile).offsetWidth + 'px'; text(tile, 'დახურვა'); tile.classList.add('open'); aria(); }; // the button keeps its width, so the caption does not move
+  $('#zlTiles').addEventListener('click', (e) => { const tile = e.target.closest('.tile'); if (desk.matches && e.target.closest('.pill button')) { cur === tile ? close() : open(tile); return; }
+    const q = e.target.closest('[data-look-qv]'); if (q) openQuick(byId[q.dataset.lookQv]); });
+  // the quick view opens on top of the panel: using or closing it keeps the panel open
+  document.addEventListener('click', (e) => { if (cur && e.target.isConnected && !e.target.closest('.lpn, .pill, .hb-scrim')) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cur && !$('.hb-scrim')) { const b = btn(cur); close(); b.focus(); } }, true);
+  desk.addEventListener('change', () => { close(); aria(); }); customElements.whenDefined('hubs-button').then(aria); } // the kit loads after this script
+// Look sheet (tablet and mobile, below 1200): button → bottom sheet; ✕, scrim tap or swipe down closes
 { const lks = $('#lks'), sh = $('.lkp', lks), row = $('#lksRow'); let lastFocus, y0 = null;
   const lockScroll = (on) => { document.documentElement.style.overflow = on ? 'hidden' : ''; };
-  const open = (t) => { const l = LOOKS[t]; $('#lksT').textContent = l.title; row.innerHTML = l.pins.map((m) => prodBlock(byId[m.id])).join(''); row.scrollLeft = 0;
+  const open = (t) => { const l = LOOKS[t]; $('#lksT').textContent = l.title; row.innerHTML = l.items.map((id) => prodBlock(byId[id])).join(''); row.scrollLeft = 0;
     lastFocus = document.activeElement; lks.classList.add('open'); lks.setAttribute('aria-hidden', 'false'); lockScroll(true); window.lenis && window.lenis.stop(); setTimeout(() => lks.querySelector('hubs-icon-button[data-close] button')?.focus(), 320); };
   const close = () => { lks.classList.remove('open'); lks.setAttribute('aria-hidden', 'true'); lks.style.removeProperty('--drag'); lockScroll(false); window.lenis && window.lenis.start(); lastFocus && lastFocus.focus && lastFocus.focus(); };
-  $('#zlTiles').addEventListener('click', (e) => { const b = e.target.closest('[data-sheet]'); if (b) open(+b.dataset.sheet); });
+  $('#zlTiles').addEventListener('click', (e) => { if (!desk.matches && e.target.closest('.pill button')) open(+e.target.closest('.tile').dataset.t); });
   lks.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lks.classList.contains('open')) close(); });
   sh.addEventListener('touchstart', (e) => { if (e.target.closest('.row')) return; y0 = e.touches[0].clientY; lks.classList.add('drag'); }, { passive: true });
   sh.addEventListener('touchmove', (e) => { if (y0 == null) return; lks.style.setProperty('--drag', Math.max(0, e.touches[0].clientY - y0) + 'px'); }, { passive: true });
   sh.addEventListener('touchend', (e) => { if (y0 == null) return; const d = e.changedTouches[0].clientY - y0; y0 = null; lks.classList.remove('drag'); if (d > 80) close(); else lks.style.removeProperty('--drag'); });
-  mob.addEventListener('change', () => lks.classList.contains('open') && close()); }
+  desk.addEventListener('change', () => lks.classList.contains('open') && close()); }
 
 /* ---- 06 Shop: product cards (mobile variant under 768), card / eye → quick view ---- */
 $('#zpCards').innerHTML = PRODUCTS.map((p) => card(p, mob.matches ? 'mobile' : 'desktop')).join('');
