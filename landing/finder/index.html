@@ -45,9 +45,10 @@ svg{display:block}
 .pbtn,.sbtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:48px;padding:16px 24px;border-radius:999px;white-space:nowrap;transition:background-color 160ms,transform 160ms}
 .pbtn{background:var(--n800);color:var(--tw)}
 .pbtn:hover{background:var(--n900)}
+.pbtn:disabled{background:var(--n900);opacity:.4;cursor:not-allowed}
 .sbtn{background:var(--n0);color:var(--t1);box-shadow:inset 0 0 0 1px var(--n200)}
 .sbtn:hover{background:var(--n100)}
-.pbtn:active,.sbtn:active,.ibtn:active{transform:scale(.97)}
+.pbtn:active:not(:disabled),.sbtn:active,.ibtn:active{transform:scale(.97)}
 .ibtn{display:inline-grid;place-items:center;border-radius:999px;background:var(--n0);box-shadow:inset 0 0 0 1px var(--n200);transition:background-color 160ms,transform 160ms}
 .ibtn:hover{background:var(--n100)}
 .ibtn.md{width:36px;height:36px}.ibtn.lg{width:48px;height:48px}
@@ -188,6 +189,7 @@ svg{display:block}
 html.embed .tune{display:none}
 @media (prefers-reduced-motion:reduce){
   :root{--dur:1ms;--pdur:1ms}
+  *,*::before,*::after{transition-duration:1ms!important;transition-delay:0s!important}
 }
 </style>
 </head>
@@ -235,9 +237,9 @@ html.embed .tune{display:none}
       <div class="opts" id="opts"></div>
     </div>
     <div class="acts">
-      <button class="pbtn btxt">ახლავე ყიდვა</button>
+      <button class="pbtn btxt" id="buy">ახლავე ყიდვა</button>
       <div class="row">
-        <button class="sbtn btxt">კალათაში დამატება</button>
+        <button class="sbtn btxt" id="add">კალათაში დამატება</button>
         <button class="ibtn lg heart" id="heart" aria-label="შენახვა" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z" fill="none" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
@@ -340,6 +342,7 @@ function layout(jumpAll){
 }
 
 // ---------- 3D / fallback hero ----------
+const RM=matchMedia('(prefers-reduced-motion:reduce)'); // reduced motion: read live, never stored
 let R=null,angle=0,tiltT=25,spinSpd=20,heroTimer=0,w=0,spinHold=0;
 const cs=getComputedStyle(document.documentElement);
 const ms=v=>parseFloat(cs.getPropertyValue(v))||0;
@@ -360,22 +363,21 @@ function showHero(){
 function go(p){
   const n=list.length;p=Math.max(0,Math.min(n-1,p));if(p===cur)return;
   cur=p;layout();showHero();
-  const nm=$('#name');nm.classList.add('swap');setTimeout(()=>{nm.textContent=list[cur].n;nm.classList.remove('swap')},200);
+  const nm=$('#name');if(RM.matches)nm.textContent=list[cur].n;else nm.classList.add('swap');setTimeout(()=>{nm.textContent=list[cur].n;nm.classList.remove('swap')},200);
   renderQV();
   // touch screens have no hover: fetch the centred boot's other colours once it has rested 600ms
   clearTimeout(go.pf);go.pf=setTimeout(()=>{if(R&&R.prefetch)R.prefetch(list[cur])},600);
 }
 
 function drawStrip(){
-  const a=((Math.round(angle)%360)+360)%360;
-  if(!R){heroImg.style.transform=`rotateY(${a}deg)`}
+  // 3D shoes read `angle` in R.frame; the photo fallback stays still (a turning flat photo squashes to a line)
 }
 
 // drag on hero = rotate; tap = quick view; drag elsewhere on stage = swipe
-let dragMoved=false,hx=0,vel=0,heroDown=false,lastT=0;
-hero.addEventListener('pointerdown',e=>{heroDown=true;dragMoved=false;hx=e.clientX;vel=0;lastT=performance.now();hero.setPointerCapture(e.pointerId);hero.classList.add('grab');e.stopPropagation()});
-hero.addEventListener('pointermove',e=>{if(!heroDown)return;const dx=e.clientX-hx;if(Math.abs(dx)>3)dragMoved=true;const now=performance.now();angle+=dx*.6;vel=dx*.6/Math.max(1,now-lastT)*1000;lastT=now;hx=e.clientX;drawStrip()});
-hero.addEventListener('pointerup',e=>{heroDown=false;if(dragMoved)w=vel;hero.classList.remove('grab');if(!dragMoved)openQV();setTimeout(()=>dragMoved=false,0)});
+let dragMoved=false,hx=0,hx0=0,vel=0,heroDown=false,lastT=0;
+hero.addEventListener('pointerdown',e=>{heroDown=true;dragMoved=false;hx=hx0=e.clientX;vel=0;lastT=performance.now();hero.setPointerCapture(e.pointerId);hero.classList.add('grab');e.stopPropagation()});
+hero.addEventListener('pointermove',e=>{if(!heroDown)return;const dx=e.clientX-hx;if(Math.abs(e.clientX-hx0)>(e.pointerType==='touch'?8:3))dragMoved=true;const now=performance.now();angle+=dx*.6;vel=dx*.6/Math.max(1,now-lastT)*1000;lastT=now;hx=e.clientX;drawStrip()});
+hero.addEventListener('pointerup',e=>{heroDown=false;if(dragMoved)w=RM.matches?0:vel;hero.classList.remove('grab');if(!dragMoved)openQV();setTimeout(()=>dragMoved=false,0)});
 hero.addEventListener('pointerenter',()=>{if(R&&R.prefetch)R.prefetch(list[cur])});
 hero.addEventListener('pointerdown',()=>{if(R&&R.prefetch)R.prefetch(list[cur])},{passive:true}); // touch: start fetching on the tap that opens quick view
 hero.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openQV()}});
@@ -402,7 +404,7 @@ addEventListener('keydown',e=>{
  if(fineP){const cue=document.createElement('span');cue.className='cue';cue.setAttribute('aria-hidden','true');F.append(cue);
   const off=()=>cue.classList.remove('on');
   const show=(e,t)=>{const fr=F.getBoundingClientRect();if(cue.textContent!==t)cue.textContent=t;cue.style.transform=`translate(${e.clientX-fr.left+16}px,${e.clientY-fr.top+16}px)`;cue.classList.add('on')};
-  hero.addEventListener('pointermove',e=>{if(heroDown||F.classList.contains('qv')||F.classList.contains('filters'))return off();show(e,'↻ ატრიალე')});
+  hero.addEventListener('pointermove',e=>{if(!R||heroDown||F.classList.contains('qv')||F.classList.contains('filters'))return off();show(e,'↻ ატრიალე')});
   hero.addEventListener('pointerleave',off);hero.addEventListener('pointerdown',off);
   slots.forEach((el,i)=>{
    el.addEventListener('pointermove',e=>{const o=prevOff[i];if(el.classList.contains('c')||Math.abs(o)!==1||F.classList.contains('qv')||F.classList.contains('filters')){el.classList.remove('hov');return off()}el.classList.add('hov');show(e,o>0?'შემდეგი →':'← წინა')});
@@ -434,6 +436,9 @@ let sizeSel='42';
 function renderSizes(){const h=sizes.map(([v,d])=>`<button class="cm" ${d?'disabled':''} aria-pressed="${v===sizeSel}">${v}</button>`).join('');$('#opts').innerHTML=h}
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){sizeSel=b.textContent;renderSizes()}});
 $('#heart').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+// The cart lives on the landing page around this iframe. No checkout page yet, so "buy now" also adds to the cart
+const addToCart=()=>{const s=list[cur];let H=null;try{H=window.parent.Hubs}catch(e){}if(H&&H.cart)H.cart.add({name:s.n,price:money(s)})};
+$('#add').onclick=addToCart;$('#buy').onclick=addToCart;
 function openQV(){if(F.classList.contains('filters'))return;renderQV();if(R&&R.prefetch)R.prefetch(list[cur]);F.classList.add('qv');placeQV();$('#qClose').focus({preventScroll:true})}
 function closeQV(){if(!F.classList.contains('qv'))return;F.classList.remove('qv');hero.focus({preventScroll:true})}
 $('#qClose').onclick=closeQV;
@@ -474,20 +479,21 @@ const root=document.documentElement.style;
 const T={dur:600,ease:'cubic-bezier(.22,1,.36,1)',panel:320,blur:16,tilt:25,spin:20};
 const D={...T};
 function applyT(){
-  root.setProperty('--dur',T.dur+'ms');root.setProperty('--ease',T.ease);root.setProperty('--pdur',T.panel+'ms');root.setProperty('--blur',T.blur+'px');
-  tiltT=T.tilt;spinSpd=T.spin;
+  root.setProperty('--dur',RM.matches?'1ms':T.dur+'ms');root.setProperty('--ease',T.ease);root.setProperty('--pdur',RM.matches?'1ms':T.panel+'ms');root.setProperty('--blur',T.blur+'px');
+  tiltT=T.tilt;spinSpd=RM.matches?0:T.spin;
   $('#oDur').value=T.dur+' ms';$('#oP').value=T.panel+' ms';$('#oB').value=T.blur+' px';$('#oT').value=T.tilt+'°';$('#oS').value=T.spin+'°/s';
   $('#iDur').value=T.dur;$('#iEase').value=T.ease;$('#iP').value=T.panel;$('#iB').value=T.blur;$('#iT').value=T.tilt;$('#iS').value=T.spin;
-  try{localStorage.setItem('hubs-finder-motion',JSON.stringify(T))}catch(e){}
 }
-try{Object.assign(T,JSON.parse(localStorage.getItem('hubs-finder-motion')||'{}'))}catch(e){}
-[['iDur','dur'],['iP','panel'],['iB','blur'],['iT','tilt'],['iS','spin']].forEach(([id,key])=>$('#'+id).addEventListener('input',e=>{T[key]=+e.target.value;applyT()}));
-$('#iEase').addEventListener('change',e=>{T.ease=e.target.value;applyT()});
-$('#tReset').onclick=()=>{Object.assign(T,D);applyT()};
+// tuned values are kept only for the stand-alone test page; the landing page always uses the defaults
+const EMBED=document.documentElement.classList.contains('embed');
+const saveT=()=>{if(!EMBED)try{localStorage.setItem('hubs-finder-tuning',JSON.stringify(T))}catch(e){}};
+if(!EMBED)try{Object.assign(T,JSON.parse(localStorage.getItem('hubs-finder-tuning')||'{}'))}catch(e){}
+[['iDur','dur'],['iP','panel'],['iB','blur'],['iT','tilt'],['iS','spin']].forEach(([id,key])=>$('#'+id).addEventListener('input',e=>{T[key]=+e.target.value;applyT();saveT()}));
+$('#iEase').addEventListener('change',e=>{T.ease=e.target.value;applyT();saveT()});
+$('#tReset').onclick=()=>{Object.assign(T,D);applyT();saveT()};
 $('#tCopy').onclick=async e=>{const b=e.currentTarget;const txt=`Carousel: ${T.dur}ms ${T.ease}\nPanels: ${T.panel}ms\nBlur: ${T.blur}px\nSelected tilt: ${T.tilt}°\nAuto-spin: ${T.spin}°/s`;try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(_){b.textContent='Copy blocked'}setTimeout(()=>b.textContent='Copy values',1400)};
 $('#tTog').onclick=e=>{const o=$('#tune').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)T.spin=0;
-applyT();
+applyT();RM.addEventListener('change',applyT);
 
 // ---------- init ----------
 renderSels();renderSizes();$('#name').textContent=list[cur].n;
@@ -601,12 +607,14 @@ requestAnimationFrame(tick);
             if(it.wasC){ // just left the centre: keep turning the way it was going, settle on the nearest side view
               const fwd=((360-it.ang%360)%360+360)%360;it.home=it.v>=0?(fwd<200?it.ang+fwd:it.ang-(360-fwd)):(360-fwd<200?it.ang-(360-fwd):it.ang+fwd);
             }
-            it.v+=(om2*(it.home-it.ang)-2*om*it.v)*dt;it.ang+=it.v*dt;
+            if(RM.matches){it.ang=it.home;it.v=0}
+            else{it.v+=(om2*(it.home-it.ang)-2*om*it.v)*dt;it.ang+=it.v*dt}
           }
           it.wasC=isC;
-          it.tv+=(om2*((isC?tiltT:0)-it.tl)-2*om*it.tv)*dt;it.tl+=it.tv*dt;
+          if(RM.matches){it.tl=isC?tiltT:0;it.tv=0}
+          else{it.tv+=(om2*((isC?tiltT:0)-it.tl)-2*om*it.tv)*dt;it.tl+=it.tv*dt}
           it.spin.rotation.y=THREE.MathUtils.degToRad(it.ang);it.tilt.rotation.z=THREE.MathUtils.degToRad(it.tl);
-          if(it.pop!=null&&!matchMedia('(prefers-reduced-motion:reduce)').matches){ // colour swap settle: 96% -> 100% in 160ms
+          if(it.pop!=null&&!RM.matches){ // colour swap settle: 96% -> 100% in 160ms
             it.pop=Math.min(1,it.pop+dt/.16);const e=1-(1-it.pop)**3;it.cur.scale.setScalar(it.cur.userData.base*(.96+.04*e));if(it.pop>=1)it.pop=null;
           }else it.pop=null;
           if(Math.abs(op-it.op)>.003){it.mats.forEach(m=>{m.opacity=op});it.op=op}

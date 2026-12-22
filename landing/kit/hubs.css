@@ -291,7 +291,7 @@ hubs-product-card { display: block; min-width: 224px; } /* CLAUDE.md: never narr
 @media (hover: hover) {
   .hb-card.landing:not(.mobile) .acts { opacity: 0; transform: translateY(-4px); }
   .hb-card.landing:not(.mobile):hover .acts, .hb-card.landing:not(.mobile):focus-within .acts { opacity: 1; transform: none; }
-  .hb-card.landing.has-cols:not(.mobile):hover .name { opacity: 0; transform: translateY(-4px); }
+  .hb-card.landing.has-cols:not(.mobile):hover .name { opacity: 0; transform: translateY(-4px); pointer-events: none; } /* the hidden name lies over the colour tiles: let the pointer through */
   .hb-card.landing.has-cols:not(.mobile):hover .cols { opacity: 1; visibility: visible; transform: none; }
 }
 .hb-card.landing.mobile { gap: var(--space-12); }

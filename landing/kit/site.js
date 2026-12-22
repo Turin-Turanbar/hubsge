@@ -269,7 +269,7 @@ $('#mSearch').addEventListener('input', () => { mShowAll = false; renderMsb(); }
 msb.addEventListener('click', (e) => { const a = e.target.closest('[data-q]'); if (a) { mIn().value = a.dataset.q; mShowAll = true; renderMsb(); return; } if (e.target.closest('[data-all]')) { mShowAll = true; renderMsb(); } });
 
 document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (lsheet.classList.contains('open')) closeLang(); else if (msearch.classList.contains('open')) $('#mSearchX').click(); else if (mnav.classList.contains('open')) closeMnav(); else { closeSearch(); closeMega(); } });
-matchMedia('(max-width: 1199px)').addEventListener('change', () => { closeSearch(); closeMega(); closeMnav(); msearch.classList.remove('open'); lock(false); });
+matchMedia('(max-width: 1199px)').addEventListener('change', () => { closeSearch(); closeMega(); closeMnav(); closeLang(); msearch.classList.remove('open'); lock(false); });
 
 // Static prototype: links don't navigate
 document.addEventListener('click', (e) => { const a = e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });

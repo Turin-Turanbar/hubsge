@@ -121,6 +121,8 @@
   .track > hubs-product-card { width: 300px; }
   .band { flex-wrap: wrap; row-gap: var(--space-32); } .stat { flex: 1 1 50%; } .stat:nth-child(3) { box-shadow: none; }
 }
+/* Reduced motion: rail arrows jump, no hero hover zoom */
+@media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } .hslide img { transition: none; } .hslide:hover img { scale: none; } }
 @media (orientation: landscape) and (max-height: 500px) { .hero { padding: var(--space-8); } } /* phones held sideways (Figma 800×360: 8 sides) */
 
 /* ---------- Mobile (Figma "Landing 1 — Mobile 402") ---------- */
@@ -209,7 +211,7 @@
 <!-- 09 Georgian National Teams -->
 <section class="sec teams" data-reveal>
   <div class="split">
-    <div class="bimg"><img src="img/fanshop.webp" alt="საქართველოს ნაკრების ფორმა"></div>
+    <div class="bimg"><img src="img/fanshop.webp" alt="საქართველოს ნაკრების ფორმა" loading="lazy"></div>
     <div class="tcol">
   <div class="th">
     <div class="plock"><img src="svg/logo.svg" width="57" height="32" alt="Hubs.ge"><span class="t-body-lg-semibold x">×</span><img class="gru" src="svg/logo-rugby-union.svg" width="150" height="32" alt="საქართველოს რაგბის კავშირი"></div>
@@ -330,6 +332,13 @@ $$('[data-rail]').forEach((sec) => {
   fillRail(sec);
   $$('[data-dir]', sec).forEach((b) => b.addEventListener('click', () => { const w = track.firstElementChild.getBoundingClientRect().width + 16; track.scrollBy({ left: w * +b.dataset.dir }); }));
 });
+
+// Quick view: the eye button on a card opens the kit dialog (card data only; sizes come with the catalogue API)
+document.addEventListener('view', (e) => { const c = e.target.closest('hubs-product-card'); if (!c) return;
+  const g = (a) => c.getAttribute(a) || '', name = g('name'), price = +g('price'), image = g('image');
+  const images = [...new Set([image, ...g('colors').split(',').map((s) => s.trim()).filter(Boolean)])];
+  Hubs.quickView({ name, price, oldPrice: +g('old-price') || undefined, image, images,
+    onAdd: () => Hubs.cart.add({ name, price: `${price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₾` }) }); });
 
 // Carousel Progress under swipe rows (mobile) — shared kit component
 const progress = (sc, after) => Hubs.carouselProgress(sc, after);

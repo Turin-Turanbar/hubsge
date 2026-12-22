@@ -311,3 +311,8 @@ header.dim .scrim { opacity: 1; pointer-events: auto; }
 .cprog.drag i { cursor: grabbing; }
 .cprog.on-dark::before { background: var(--neutral-700); } .cprog.on-dark i { background: var(--neutral-0); }
 @media (min-width: 768px) { .cprog { display: none; } }
+
+/* Reduced motion: menus, sheets and search open and close at once, without sliding */
+@media (prefers-reduced-motion: reduce) {
+  .sbar, .mnav, .mpage, .lsheet, .lsheet .sc, .lsheet .sh2, .msearch { transition: none; }
+}
