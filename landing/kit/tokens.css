@@ -52,6 +52,7 @@
 
   /* ---- Partner (Figma Partner/Zarapkhana — only on Zarapkhana collab surfaces) ---- */
   --partner-zarapkhana: #006f8d;
+  --partner-zarapkhana-subtle: #e6f1f4; /* light teal, 10% on white: hover / open / pressed background of the ზარაფხანა menu item */
 
   /* ---- Font families ---- */
   --font-heading: "BPG Banner QuadroSquare", "Noto Sans Georgian", sans-serif;

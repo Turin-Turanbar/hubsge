@@ -68,7 +68,7 @@ Framework-free building blocks that mirror Figma one-to-one. Reuse the **tokens 
 
 - **Design system only.** Colours, type, spacing and radii come from tokens; buttons are the design-system button components. No one-off hex values or font sizes.
 - **Fonts:** BPG Banner QuadroSquare (H1/H2, buttons, years) and Noto Sans Georgian (everything else).
-- **Colour:** core UI is monochrome (Neutral ramp, black pill primary button). Red is only for sale prices and errors. Zarapkhana teal (`--partner-zarapkhana` #006F8D) only on Zarapkhana entry points. Light mode only — no dark mode.
+- **Colour:** core UI is monochrome (Neutral ramp, black pill primary button). Red is only for sale prices and errors. Zarapkhana teal (`--partner-zarapkhana` #006F8D, light `--partner-zarapkhana-subtle` #E6F1F4) only on Zarapkhana entry points. Light mode only — no dark mode.
 - **Product Card** is never narrower than 224 px on mobile.
 - **Product Card images**: the frame ratio belongs to the card, never to the photo. Standard card: always `478 / 512`, `object-fit: cover` (not square). Landing card: `4 / 5`; store photos with a background (people or products) use `image-type="photo"` (fills the frame), transparent cut-outs use the default (padded, contained). Source photos: square, at least 1000 × 1000, subject inside the middle 80% of the width.
 - **Breakpoints:** desktop ≥ 1200, tablet 768–1199, mobile < 768 (Figma frames 1920 / 1024 / 402).
@@ -80,7 +80,7 @@ Framework-free building blocks that mirror Figma one-to-one. Reuse the **tokens 
 ## Behaviour reference (what to reproduce)
 
 ### Site chrome (all pages)
-- Sticky header that hides on scroll down and returns on scroll up. Desktop mega menus open on hover (fan shop includes the Zarapkhana card); mobile uses a slide-in menu, search and language sheets.
+- Sticky header that hides on scroll down and returns on scroll up. Desktop mega menus open on hover. ზარაფხანა is the last category, in partner teal: on desktop, hover opens its menu (logo, text, 3 products) and a click goes to `/zarapkhana/`; on mobile and tablet a tap opens its sub-menu, whose button and products go there. Mobile uses a slide-in menu, search and language sheets.
 - Footer: white panel with a 1 px Neutral/200 top border; 170 px wordmark on desktop/tablet, full-width on mobile.
 - Carousel Progress (`Hubs.carouselProgress`): on mobile swipe rows, a 6 px bar in a 24 px touch area — the thumb shows the visible share and can be dragged.
 

@@ -27,12 +27,13 @@
 
   /* ---------- Buttons ---------- */
   def('hubs-button', class extends HubsEl {
-    static get observedAttributes() { return ['variant', 'size', 'icon', 'disabled', 'href', 'full', 'label']; }
+    static get observedAttributes() { return ['variant', 'size', 'icon', 'icon-position', 'disabled', 'href', 'full', 'label']; }
     render() {
       const v = this.getAttribute('variant') || 'primary', s = this.getAttribute('size') === 'sm' ? 'sm' : 'lg', i = this.getAttribute('icon');
       const label = esc(this.getAttribute('label') || this._text);
       const cls = `hb-btn ${v} ${s}${i ? ' has-icon' : ''}${bool(this, 'full') ? ' full' : ''}`;
-      const inner = `${i ? ic(i, 16) : ''}<span>${label}</span>`;
+      const sfx = this.getAttribute('icon-position') === 'suffix'; // icon after the text, like hubs-link
+      const inner = `${i && !sfx ? ic(i, 16) : ''}<span>${label}</span>${i && sfx ? ic(i, 16) : ''}`;
       const href = this.getAttribute('href');
       const tgt = this.getAttribute('target');
       this.innerHTML = href ? `<a class="${cls}" href="${esc(href)}"${tgt ? ` target="${esc(tgt)}" rel="noopener"` : ''}>${inner}</a>` : `<button class="${cls}" type="${this.getAttribute('type') || 'button'}"${bool(this, 'disabled') ? ' disabled' : ''}>${inner}</button>`;

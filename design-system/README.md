@@ -27,7 +27,7 @@ Open `index.html` for the live reference (every token, icon and component, with 
 | Quick View Modal | `Hubs.quickView({ category, name, sku, price, oldPrice, images, sizes, colors, onAdd })` |
 | Accordion | `<hubs-accordion headline name open>` |
 | Badges | `<hubs-badge type="positive|negative|pending|bold|subtle">`, `<hubs-promo-badge type="recommends|popular">` |
-| Buttons | `<hubs-button variant size icon disabled full href>`, `<hubs-icon-button variant size icon label>`, `<hubs-link variant icon icon-position>`, `<hubs-counter value min max>` |
+| Buttons | `<hubs-button variant size icon icon-position disabled full href>`, `<hubs-icon-button variant size icon label>`, `<hubs-link variant icon icon-position>`, `<hubs-counter value min max>` |
 | Breadcrumbs | `<hubs-breadcrumbs><a href>…</a></hubs-breadcrumbs>` |
 | Checkbox and Radio | `<hubs-checkbox checked disabled>`, `<hubs-radio name value checked>` |
 | Choicebox | `<hubs-choicebox type="multi|single" name headline price selected>slot</hubs-choicebox>` |

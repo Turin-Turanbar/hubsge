@@ -94,7 +94,8 @@
     <header><h2 class="t-h2">Colors</h2><p>Primitives from <code>--Primitive_Colors</code> (mode Basic Grey; the site has no dark mode) and semantic text colors from <code>--Semantic_Colors</code>. Click a swatch to copy its CSS variable.</p></header>
     <h3 class="t-body-lg-semibold">Neutral</h3><div class="sw" id="sw-neutral" style="margin:var(--space-12) 0 var(--space-32)"></div>
     <h3 class="t-body-lg-semibold">System</h3><div class="sw" id="sw-system" style="margin:var(--space-12) 0 var(--space-32)"></div>
-    <h3 class="t-body-lg-semibold">Text and icons (semantic)</h3><div class="sw" id="sw-text" style="margin-top:var(--space-12)"></div>
+    <h3 class="t-body-lg-semibold">Text and icons (semantic)</h3><div class="sw" id="sw-text" style="margin:var(--space-12) 0 var(--space-32)"></div>
+    <h3 class="t-body-lg-semibold">Partner: Zarapkhana (only on Zarapkhana surfaces)</h3><div class="sw" id="sw-partner" style="margin-top:var(--space-12)"></div>
   </section>
 
   <section class="ds" id="type">
@@ -156,7 +157,7 @@
       <hubs-button variant="destructive">წაშლა</hubs-button><hubs-button variant="destructive" icon="trash">წაშლა</hubs-button><hubs-button variant="destructive" disabled>წაშლა</hubs-button>
     </div><div class="stage" style="border-top:1px solid var(--neutral-100)">
       <hubs-button size="sm">დაჯავშნე</hubs-button><hubs-button size="sm" icon="plus">დაჯავშნე</hubs-button><hubs-button size="sm" variant="secondary">დაჯავშნე</hubs-button><hubs-button size="sm" variant="destructive">წაშლა</hubs-button>
-    </div><pre>&lt;hubs-button variant="primary|secondary|destructive" size="lg|sm" icon="plus" [disabled] [full] [href]&gt;Label&lt;/hubs-button&gt;</pre></div>
+    </div><pre>&lt;hubs-button variant="primary|secondary|destructive" size="lg|sm" icon="plus" [icon-position="suffix"] [disabled] [full] [href]&gt;Label&lt;/hubs-button&gt;</pre></div>
     <div class="card"><div class="stage">
       <hubs-icon-button variant="primary" size="lg" icon="chevron-left"></hubs-icon-button><hubs-icon-button variant="primary" icon="chevron-left"></hubs-icon-button><hubs-icon-button variant="primary" icon="chevron-left" disabled></hubs-icon-button>
       <hubs-icon-button size="lg" icon="chevron-right"></hubs-icon-button><hubs-icon-button icon="chevron-right"></hubs-icon-button><hubs-icon-button size="sm" icon="chevron-right"></hubs-icon-button><hubs-icon-button icon="chevron-right" disabled></hubs-icon-button>
@@ -373,7 +374,7 @@ Hubs.toast({...}) · Hubs.quickView({...}) · Hubs.reveal(root) · Hubs.motion()
   function paintSwatches() {
     const cs = getComputedStyle(document.documentElement);
     const hex = (v) => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = v; return c.fillStyle; };
-    [['#sw-neutral', N], ['#sw-system', S], ['#sw-text', T]].forEach(([sel, list]) => {
+    [['#sw-neutral', N], ['#sw-system', S], ['#sw-text', T], ['#sw-partner', ['--partner-zarapkhana', '--partner-zarapkhana-subtle']]].forEach(([sel, list]) => {
       $(sel).innerHTML = list.map((v) => `<div data-v="${v}"><i class="chk" style="background-color:transparent"><i style="height:100%;border:0;background:var(${v})"></i></i><b>${v.replace('--', '')}</b><small>${cs.getPropertyValue(v).trim()}</small></div>`).join('');
       $(sel).querySelectorAll('div').forEach((d) => d.onclick = () => copy(`var(${d.dataset.v})`));
     });

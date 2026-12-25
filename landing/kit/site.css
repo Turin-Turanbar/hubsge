@@ -281,19 +281,33 @@ header.dim .scrim { opacity: 1; pointer-events: auto; }
   .fbot nav { justify-content: flex-start; column-gap: var(--space-16); row-gap: var(--space-8); } .fbot nav a + a::before { display: none; }
 }
 
-/* Zarapkhana entry point — Figma "Zarapkhana / Menu Card" (Partner/Zarapkhana bg, charm thumb, label + title, arrow) */
-.zkc { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16) var(--space-12) var(--space-12); border-radius: var(--radius-xl); background: var(--partner-zarapkhana); color: var(--text-white); }
-.zkc .th { flex: none; width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--neutral-0); overflow: hidden; display: grid; place-items: center; }
-.zkc .th img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.8) translateY(-11%); } /* crop in on the charm disc (Figma thumb crop) */
-.zkc .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.zkc .lb { opacity: .8; }
-.zkc .hubs-icon, .zkc svg { flex: none; transition: transform var(--duration-fast) var(--ease-standard); }
-.zkc:hover svg { transform: translateX(2px); }
-.zkc:focus-visible { outline: 2px solid var(--neutral-900); outline-offset: 2px; }
 .mega .fan .fr { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-16); }
 .mega .fan .fr .fcards { flex: 1 1 auto; min-height: 0; }
-.mega .fan .zkc { align-self: flex-end; width: 400px; }
-.mbody .zkc { margin-top: var(--space-12); }
+
+/* Zarapkhana menu item — Figma Category Menu / Rounded · style=partner, Menu Header Item · Partner row, Mega Menu Panel · Category=ზარაფხანა */
+.cat.zk-tx, .mrow.zk-tx { color: var(--partner-zarapkhana); }
+.cats .pill.zk, .mrow.zk-tx:active { background: var(--partner-zarapkhana-subtle); }
+.zm-logo { height: 48px; width: auto; display: block; align-self: flex-start; }
+.zm-desc { margin: 0; color: var(--text-secondary); }
+.zm-all .hubs-icon { transition: transform var(--duration-fast) var(--ease-standard); }
+.zm-all:hover .hubs-icon { transform: translateX(2px); }
+/* desktop: intro on the first 2 of the 6 grid columns, 3 products on the rest */
+.mega .in.zm { flex-direction: row; gap: var(--space-24); }
+.zm-intro { flex: 0 0 calc((100% - 5 * var(--space-24)) / 3 + var(--space-24)); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); padding-right: var(--space-40); }
+.zm-intro .zm-all { margin-top: auto; }
+.zm-prods { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: var(--space-16); }
+.zm-prods .mp { min-height: 0; }
+.zm-prods .mp .im { flex: 1; min-height: 0; height: auto; }
+/* 7 categories always fit: from 1440 the search field narrows first, at 1200 the side padding is 8 */
+@media (min-width: 1440px) { .cats { flex-shrink: 0; } }
+@media (min-width: 1200px) and (max-width: 1299px) { .cat { padding-left: var(--space-8); padding-right: var(--space-8); } }
+/* mobile / tablet sub-menu */
+.zm-m { display: flex; flex-direction: column; gap: var(--space-24); padding: var(--space-16) var(--space-16) var(--space-32); }
+.zm-rail { display: flex; gap: var(--space-12); margin: 0 calc(-1 * var(--space-16)); padding: 0 var(--space-16); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.zm-rail .mp { flex: 0 0 224px; }
+.zm-rail .mp .im { height: 224px; }
+@media (max-width: 767px) { .zm-m .zm-all, .zm-m .zm-all .hb-btn { width: 100%; } }
+@media (min-width: 768px) { .zm-rail .mp { flex: 1 1 0; } .zm-rail .mp .im { height: 280px; } .zm-m .zm-all { align-self: flex-start; } .zm-m .zm-desc { max-width: 560px; } }
 
 /* Prototype cart count on the bag icon (Badge · bold) */
 .cartb { position: relative; display: inline-flex; }

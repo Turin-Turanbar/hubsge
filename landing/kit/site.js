@@ -105,8 +105,13 @@ const fs = $('#site-footer');
 if (fs) fs.outerHTML = FOOTER;
 if (!$('#hdr')) return;
 
-/* Zarapkhana entry point (Figma "Zarapkhana / Menu Card"): fan-shop mega menu bottom row + end of the mobile category list */
-const ZK = `<a class="zkc" href="${B}zarapkhana/"><span class="th"><img src="${B}zarapkhana/img/collection-borjgali.webp" alt="" loading="lazy"></span><span class="tx"><span class="lb t-caption-medium">Hubs.ge × ზარაფხანა</span><span class="t-body-semibold">ახალი კოლექცია</span></span><hubs-icon name="arrow-right" size="24"></hubs-icon></a>`;
+/* Zarapkhana menu item (Figma Mega Menu Panel · Category=ზარაფხანა, Sub-menu · Zarapkhana): last category, partner teal. Item, button and products all lead to the collab page */
+const ZKH = B + 'zarapkhana/';
+const zkLogo = `<img class="zm-logo" src="${B}zarapkhana/svg/zarapkhana-logo.svg" alt="ზარაფხანა 1939" width="176" height="48">`;
+const zkDesc = '<p class="zm-desc t-body-regular">ზარაფხანა 1939 წლიდან ქმნის ქართულ სამკაულს. ეს კოლექცია ხელით არის დამზადებული მათ სახელოსნოში, თბილისში — Hubs.ge-სთვის.</p>';
+const zkAll = (size) => `<hubs-button class="zm-all" variant="secondary" size="${size}" icon="arrow-right" icon-position="suffix" href="${ZKH}">ყველას ნახვა</hubs-button>`;
+const zkProds = [['მე ვარ საქართველო', '80.00 ₾', 'me-var-sakartvelo'], ['ძალა ერთობაშია', '150.00 ₾', 'dzala-ertobashia'], ['ბორჯღალი', '120.00 ₾', 'borjgali']]
+  .map(([n, p, i]) => `<a href="${ZKH}" class="mp"><span class="im"><img src="${B}zarapkhana/img/collection-${i}.webp" alt="" loading="lazy"></span><span class="mpn t-body-medium">${n}</span><span class="t-body-semibold">${p}</span></a>`).join('');
 
 // 02 Navigation — taxonomy and URLs from hubs.ge (Dec 2026); layout from Figma "Mega Menu Panel" (10795:6275)
 const N = B + 'img/nav/', P = (n, p, i) => [n, p, i ? N + i + '.webp' : ''];
@@ -163,7 +168,8 @@ const pcard = ([n, p, img], i) => img
   : `<div class="pc ph" style="--i:${i}" aria-hidden="true"><span class="im"></span><span class="t-caption-medium">${n}</span><span class="pr t-caption-regular">${p}</span></div>`;
 
 /* ---- Desktop: categories + mega menu (hover opens, click goes to the category page) ---- */
-cats.innerHTML = NAV.map((c, i) => `<a href="${c.href}" class="cat t-button-sm" data-i="${i}">${c.t}</a>`).join('');
+NAV.push({ t: 'ზარაფხანა', href: ZKH, subs: [], zk: true });
+cats.innerHTML = NAV.map((c, i) => `<a href="${c.href}" class="cat t-button-sm${c.zk ? ' zk-tx' : ''}" data-i="${i}">${c.t}</a>`).join('');
 const catEls = $$('.cat', cats);
 let megaT, curCat = -1;
 const catProds = (c) => c.subs.flatMap((s) => s[1]).filter((p, i, a) => a.findIndex((q) => q[0] === p[0] && q[2] === p[2]) === i);
@@ -173,8 +179,10 @@ const openMega = (ci) => {
     const c = NAV[ci]; curCat = ci;
     const grps = c.subs.map(([s, , links, sh]) => `<div class="grp"><a href="${sh}" class="h t-body-semibold"><span>${s}</span><hubs-icon name="arrow-right" size="16"></hubs-icon></a>${links.map(([l, u]) => `<a href="${u}" class="t-body-regular">${l}</a>`).join('')}</div>`).join('');
     const all = `<hubs-link class="all" icon="arrow-right" icon-position="suffix" href="${c.href}">ყველა: ${c.t}</hubs-link>`;
-    const html = c.cards
-      ? `<div class="in fan"><div class="fl"><div class="fcols">${grps}</div>${all}</div><div class="fr"><div class="fcards">${c.cards.map(([t, img, u]) => `<a href="${u}" class="fcard"><img src="${img}" alt="" loading="lazy"><span class="t-body-lg-bold">${t}</span></a>`).join('')}</div>${ZK}</div></div>`
+    const html = c.zk
+      ? `<div class="in zm"><div class="zm-intro">${zkLogo}${zkDesc}${zkAll('sm')}</div><div class="zm-prods">${zkProds}</div></div>`
+      : c.cards
+      ? `<div class="in fan"><div class="fl"><div class="fcols">${grps}</div>${all}</div><div class="fr"><div class="fcards">${c.cards.map(([t, img, u]) => `<a href="${u}" class="fcard"><img src="${img}" alt="" loading="lazy"><span class="t-body-lg-bold">${t}</span></a>`).join('')}</div></div></div>`
       : `<div class="in"><div class="top"><div class="cols">${grps}</div>${all}</div><div class="prow">${catProds(c).slice(0, 6).map(mprod).join('')}</div></div>`;
     mega.dataset.cat = ci;
     mega.innerHTML = html;
@@ -186,7 +194,7 @@ const openMega = (ci) => {
 };
 const closeMega = () => { curCat = -1; delete mega.dataset.cat; hidePill(); catEls.forEach((e) => e.classList.remove('on')); mega.classList.remove('open'); mega.setAttribute('aria-hidden', 'true'); if (!hdr.classList.contains('searching')) hdr.classList.remove('dim'); };
 const pill = document.createElement('span'); pill.className = 'pill'; pill.setAttribute('aria-hidden', 'true'); cats.prepend(pill);
-function movePill(el) { if (!el) return; pill.style.setProperty('--px', el.offsetLeft + 'px'); pill.style.setProperty('--pw', el.offsetWidth + 'px'); pill.classList.add('on'); }
+function movePill(el) { if (!el) return; pill.style.setProperty('--px', el.offsetLeft + 'px'); pill.style.setProperty('--pw', el.offsetWidth + 'px'); pill.classList.toggle('zk', el.classList.contains('zk-tx')); pill.classList.add('on'); }
 function hidePill() { pill.classList.remove('on'); }
 cats.addEventListener('mouseleave', () => { if (curCat >= 0) movePill(catEls[curCat]); else hidePill(); });
 catEls.forEach((e) => { e.addEventListener('mouseenter', () => { movePill(e); openMega(+e.dataset.i); /* opens instantly on hover (designer decision) */ }); e.addEventListener('focus', () => openMega(+e.dataset.i)); });
@@ -228,14 +236,16 @@ const lock = (on) => { // freeze the page under the mobile menu / search: no scr
   if (on && !b.classList.contains('lock')) { lockY = scrollY; b.classList.add('lock'); Object.assign(b.style, { position: 'fixed', top: -lockY + 'px', left: '0', right: '0' }); de.style.overflow = 'hidden'; }
   else if (!on && b.classList.contains('lock')) { b.classList.remove('lock'); Object.assign(b.style, { position: '', top: '', left: '', right: '' }); de.style.overflow = ''; scrollTo(0, lockY); }
 };
-$('#mCats').innerHTML = NAV.map((c, i) => `<button type="button" class="mrow t-body-lg-medium" data-i="${i}"><span>${c.t}</span><hubs-icon name="chevron-right" size="20"></hubs-icon></button>`).join('') + ZK;
+$('#mCats').innerHTML = NAV.map((c, i) => `<button type="button" class="mrow t-body-lg-medium${c.zk ? ' zk-tx' : ''}" data-i="${i}"><span>${c.t}</span><hubs-icon name="chevron-right" size="20"></hubs-icon></button>`).join('');
 const openMnav = () => { mpage.classList.remove('open'); mnav.classList.add('open'); lock(true); };
 const closeMnav = () => { mnav.classList.remove('open'); mpage.classList.remove('open'); lock(false); };
 const openPage = (i) => {
   const c = NAV[i], arr = '<hubs-icon name="arrow-right" size="16"></hubs-icon>';
   // Figma: Menu · Category drawer — "ყველა: …" first, groups as accordions (closed), 40px rows, popular products rail
   const all = `<a href="${c.href}" class="mi h t-body-medium">ყველა: ${c.t}${arr}</a>`;
-  const body = c.cards
+  const body = c.zk
+    ? `<div class="zm-m">${zkLogo}${zkDesc}<div class="zm-rail">${zkProds}</div>${zkAll('lg')}</div>`
+    : c.cards
     ? `<div class="mfan">${all}</div><div class="mcards">${c.cards.map(([t, img, u]) => `<a href="${u}" class="mcard"><img src="${img}" alt="" loading="lazy"><span class="t-body-lg-bold">${t}</span></a>`).join('')}</div>`
     : `<div class="mgroups">${all}<hr>${c.subs.map(([s, , links, sh], k) => (links.length
         ? `<div class="acc"><button type="button" class="mi t-body-medium" aria-expanded="false" aria-controls="acc${i}-${k}">${s}<hubs-icon name="chevron-down" size="16"></hubs-icon></button><div class="acc-b" id="acc${i}-${k}" inert><div class="acc-i"><a href="${sh}" class="mi sub h t-body-regular">ყველა პროდუქტი${arr}</a>${links.map(([l, u]) => `<a href="${u}" class="mi sub t-body-regular">${l}</a>`).join('')}</div></div></div>`
